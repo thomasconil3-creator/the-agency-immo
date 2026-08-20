@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>The Agency Commercial</title>
+  <link href="https://fonts.googleapis.com/css2?family=SF+Pro+Display:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --navy: #0A1128;
+      --accent: #8B5CF6;
+      --white: #FFFFFF;
+      --bg: #F8F9FA;
+      --text: #1F2937;
+      --text-light: #6B7280;
+      --border: #E5E7EB;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { width: 100vw; height: 100vh; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif; background: var(--bg); color: var(--text); overflow: hidden; }
+
+    /* LOGIN */
+    #login { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; background: linear-gradient(135deg, var(--navy) 0%, #1a2a4e 100%); }
+    #login.hidden { display: none; }
+    .login-card { background: white; padding: 40px 32px; border-radius: 16px; width: 90%; max-width: 340px; box-shadow: 0 10px 40px rgba(0,0,0,0.15); }
+    .login-card h1 { font-size: 36px; font-weight: 700; margin-bottom: 4px; }
+    .login-card p { color: var(--text-light); margin-bottom: 28px; font-size: 14px; }
+    .login-input { width: 100%; padding: 11px 13px; margin-bottom: 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 15px; font-family: inherit; background: #fafbfc; }
+    .login-input:focus { outline: none; border-color: var(--accent); background: white; }
+    .login-btn { width: 100%; padding: 11px; background: var(--navy); color: white; border: none; border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 15px; }
+    .login-btn:active { transform: scale(0.98); }
+
+    /* APP */
+    #app { display: none; width: 100%; height: 100%; flex-direction: column; }
+    #app.active { display: flex; }
+
+    /* HEADER */
+    .header { background: var(--white); padding: 12px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .header-brand { font-size: 15px; font-weight: 600; letter-spacing: -0.3px; }
+    .header-right { display: flex; align-items: center; gap: 8px; }
+    .header-user { font-size: 10px; line-height: 1.2; color: var(--text-light); }
+    .header-name { font-weight: 600; font-size: 12px; color: var(--text); }
+    .avatar-header { width: 32px; height: 32px; background: var(--navy); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 12px; }
+    .bell { font-size: 14px; color: var(--text); }
+
+    /* MAIN */
+    .container { display: flex; flex: 1; overflow: hidden; }
+
+    /* SIDEBAR */
+    .sidebar { width: 80px; background: #f5f5f5; border-right: 1px solid var(--border); display: flex; flex-direction: column; align-items: center; padding: 12px 0; overflow-y: auto; }
+    .sidebar-logo { font-size: 14px; font-weight: 700; margin-bottom: 12px; color: var(--text); }
+    .nav-btn { width: 70px; height: 70px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #999; cursor: pointer; border-radius: 10px; margin-bottom: 4px; transition: all 200ms; border: none; background: none; padding: 6px 0; }
+    .nav-icon { font-size: 18px; margin-bottom: 2px; }
+    .nav-label { font-size: 9px; text-align: center; line-height: 1.1; font-weight: 500; }
+    .nav-btn:hover { background: rgba(0,0,0,0.05); }
+    .nav-btn.active { color: var(--accent); background: rgba(139, 92, 246, 0.1); }
+    .nav-spacer { flex: 1; }
+    .logout-btn { width: 50px; height: 50px; display: flex; align-items: center; justify-content: center; color: #ef4444; font-size: 16px; cursor: pointer; border-radius: 10px; border: none; background: none; }
+
+    /* CONTENT */
+    .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+    .scroll { flex: 1; overflow-y: auto; padding: 20px 16px; background: var(--bg); }
+
+    /* PAGES */
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* SECTION */
+    .section-title { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--text-light); margin: 20px 0 12px 0; letter-spacing: 0.5px; }
+    .section-title:first-child { margin-top: 0; }
+
+    /* GRID */
+    .card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+    .card { background: var(--white); padding: 14px; border-radius: 12px; border: 1px solid var(--border); }
+    .card-label { font-size: 11px; color: var(--text-light); margin-bottom: 6px; }
+    .card-num { font-size: 28px; font-weight: 700; color: var(--accent); margin: 4px 0; }
+    .card-sub { font-size: 11px; color: var(--text-light); }
+
+    /* STAT BOX */
+    .stat-box { background: var(--white); padding: 14px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 12px; }
+    .stat-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .stat-row:last-child { border-bottom: none; }
+    .stat-label { font-size: 12px; color: var(--text-light); }
+    .stat-val { font-size: 18px; font-weight: 700; color: var(--accent); }
+    .stat-mini { font-size: 10px; color: var(--text-light); }
+
+    /* FOLLOWUP */
+    .followup-item { background: var(--white); padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+    .followup-title { font-size: 12px; color: var(--text); }
+    .followup-num { font-size: 22px; font-weight: 700; color: var(--accent); }
+
+    /* LIST */
+    .list-item { background: var(--white); padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 10px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+    .list-item-info { flex: 1; }
+    .list-item-title { font-size: 12px; font-weight: 600; }
+    .list-item-meta { font-size: 10px; color: var(--text-light); margin-top: 2px; }
+    .list-item-delete { font-size: 14px; color: #ef4444; cursor: pointer; }
+
+    /* FORM */
+    .form-group { margin-bottom: 14px; }
+    .form-label { font-size: 12px; font-weight: 600; margin-bottom: 4px; display: block; }
+    .form-input, .form-select, .form-textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; font-family: inherit; }
+    .form-input:focus { outline: none; border-color: var(--accent); }
+    .btn-primary { width: 100%; padding: 10px; background: var(--navy); color: white; border: none; border-radius: 8px; font-weight: 600; font-size: 14px; cursor: pointer; margin-bottom: 12px; }
+
+    /* MODAL */
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: flex-end; }
+    .modal.active { display: flex; }
+    .modal-sheet { background: var(--white); width: 100%; border-radius: 20px 20px 0 0; padding: 20px 16px; max-height: 80vh; overflow-y: auto; }
+    .modal-title { font-size: 16px; font-weight: 700; margin-bottom: 16px; }
+    .modal-close { position: absolute; top: 12px; right: 12px; font-size: 24px; background: none; border: none; cursor: pointer; color: var(--text-light); }
+
+    /* SCROLLBAR */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-thumb { background: #ccc; border-radius: 3px; }
+  </style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login">
+  <div class="login-card">
+    <h1>TA</h1>
+    <p>The Agency Commercial</p>
+    <input type="email" class="login-input" id="email" placeholder="Email" value="thomas@agency.fr">
+    <input type="password" class="login-input" id="pwd" placeholder="Mot de passe" value="123">
+    <button class="login-btn" onclick="app.doLogin()">Se connecter</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="header">
+    <div class="header-brand">The Agency.</div>
+    <div class="header-right">
+      <div>
+        <div class="header-user">Bonjour</div>
+        <div class="header-name" id="user-name">Thomas</div>
+      </div>
+      <div class="avatar-header" id="avatar">T</div>
+      <div class="bell"><i class="fas fa-bell"></i></div>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="sidebar-logo">TA</div>
+      <button class="nav-btn active" onclick="app.goPage('home')"><i class="fas fa-home nav-icon"></i><div class="nav-label">Accueil</div></button>
+      <button class="nav-btn" onclick="app.goPage('prospects')"><i class="fas fa-search nav-icon"></i><div class="nav-label">Prospect.</div></button>
+      <button class="nav-btn" onclick="app.goPage('biens')"><i class="fas fa-building nav-icon"></i><div class="nav-label">Biens</div></button>
+      <button class="nav-btn" onclick="app.goPage('voice')"><i class="fas fa-microphone nav-icon"></i><div class="nav-label">Voice</div></button>
+      <button class="nav-btn" onclick="app.goPage('contacts')"><i class="fas fa-users nav-icon"></i><div class="nav-label">Contacts</div></button>
+      <button class="nav-btn" onclick="app.goPage('suivi')"><i class="fas fa-list nav-icon"></i><div class="nav-label">Suivi</div></button>
+      <button class="nav-btn" onclick="app.goPage('agenda')"><i class="fas fa-calendar nav-icon"></i><div class="nav-label">Agenda</div></button>
+      <button class="nav-btn" onclick="app.goPage('mail')"><i class="fas fa-envelope nav-icon"></i><div class="nav-label">Mail</div></button>
+      <button class="nav-btn" onclick="app.goPage('pub')"><i class="fas fa-megaphone nav-icon"></i><div class="nav-label">Pub</div></button>
+      <button class="nav-btn" onclick="app.goPage('settings')"><i class="fas fa-cog nav-icon"></i><div class="nav-label">Réglages</div></button>
+      <button class="nav-btn" onclick="app.goPage('profile')"><i class="fas fa-user nav-icon"></i><div class="nav-label">Profil</div></button>
+      <div class="nav-spacer"></div>
+      <button class="logout-btn" onclick="app.doLogout()"><i class="fas fa-sign-out-alt"></i></button>
+    </div>
+
+    <!-- MAIN -->
+    <div class="main">
+      <div class="scroll">
+
+        <!-- HOME -->
+        <div class="page active" id="home">
+          <div class="section-title"><i class="fas fa-chart-pie"></i> PORTEFEUILLE DE BIENS</div>
+          <div class="card-grid">
+            <div class="card">
+              <div class="card-label">Publiés</div>
+              <div class="card-num">60</div>
+              <div class="card-sub">22 en attente</div>
+            </div>
+            <div class="card">
+              <div class="card-label">Diffusés</div>
+              <div class="card-num">43</div>
+              <div class="card-sub">39 en attente</div>
+            </div>
+            <div class="card">
+              <div class="card-label">Mandats arrivant à expiration</div>
+              <div class="card-num">0</div>
+            </div>
+            <div class="card">
+              <div class="card-label">Mandats expirés à clôturer</div>
+              <div class="card-num">0</div>
+            </div>
+          </div>
+
+          <div class="section-title"><i class="fas fa-calendar"></i> CETTE SEMAINE</div>
+          <div class="stat-box">
+            <div class="stat-row">
+              <div class="stat-label">Visites planifiées</div>
+              <div><div class="stat-val">4</div><div class="stat-mini">2 effectuées</div></div>
+            </div>
+            <div class="stat-row">
+              <div class="stat-label">Acquéreurs enregistrés</div>
+              <div class="stat-val">8</div>
+            </div>
+            <div class="stat-row">
+              <div class="stat-label">Propositions effectuées</div>
+              <div class="stat-val">0</div>
+            </div>
+          </div>
+
+          <div class="section-title"><i class="fas fa-tasks"></i> À SUIVRE ET FINALISER</div>
+          <div class="followup-item">
+            <div class="followup-title">Comptes rendu de visite à saisir</div>
+            <div class="followup-num">99+</div>
+          </div>
+          <div class="followup-item">
+            <div class="followup-title">Compromis en cours</div>
+            <div class="followup-num">12</div>
+          </div>
+          <div class="followup-item">
+            <div class="followup-title">Offres d'achat en cours</div>
+            <div class="followup-num">2</div>
+          </div>
+        </div>
+
+        <!-- PROSPECTS -->
+        <div class="page" id="prospects">
+          <div class="section-title">PROSPECTS</div>
+          <button class="btn-primary" onclick="app.openModal('modal-add-prospect')">+ Ajouter un prospect</button>
+          <div id="prospects-list"></div>
+        </div>
+
+        <!-- BIENS -->
+        <div class="page" id="biens">
+          <div class="section-title">MES BIENS</div>
+          <button class="btn-primary" onclick="app.openModal('modal-add-bien')">+ Ajouter un bien</button>
+          <div id="biens-list"></div>
+        </div>
+
+        <!-- VOICE -->
+        <div class="page" id="voice">
+          <div class="section-title">VELOX RECORD</div>
+          <div class="card" style="padding: 20px; margin-bottom: 16px;">
+            <div style="font-size: 14px; font-weight: 600; margin-bottom: 8px;">Démarrer un débrief vocal</div>
+            <div style="font-size: 12px; color: var(--text-light); margin-bottom: 16px;">Dictez vos notes de visite, contacts, négociations — Velox Record génère automatiquement notes CRM, SMS client, tâches</div>
+            <button class="btn-primary" id="btn-voice" onclick="app.startVoiceRecord()"><i class="fas fa-microphone"></i> Commencer l'enregistrement</button>
+          </div>
+          <div class="section-title">DERNIERS DÉBRIEFS</div>
+          <div id="voice-list"></div>
+        </div>
+
+        <!-- CONTACTS -->
+        <div class="page" id="contacts">
+          <div class="section-title">CONTACTS</div>
+          <button class="btn-primary" onclick="app.openModal('modal-add-contact')">+ Ajouter un contact</button>
+          <div id="contacts-list"></div>
+        </div>
+
+        <!-- SUIVI -->
+        <div class="page" id="suivi">
+          <div class="section-title">SUIVI DES DOSSIERS</div>
+          <button class="btn-primary" onclick="app.openModal('modal-add-task')">+ Ajouter une tâche</button>
+          <div id="tasks-list"></div>
+        </div>
+
+        <!-- AGENDA -->
+        <div class="page" id="agenda">
+          <div class="section-title">AGENDA SEMAINE</div>
+          <button class="btn-primary" onclick="app.openModal('modal-add-event')">+ Ajouter un événement</button>
+          <div id="agenda-list"></div>
+        </div>
+
+        <!-- MAIL -->
+        <div class="page" id="mail">
+          <div class="section-title">MESSAGES</div>
+          <button class="btn-primary" onclick="app.openModal('modal-new-message')">+ Nouveau message</button>
+          <div id="messages-list"></div>
+        </div>
+
+        <!-- PUB -->
+        <div class="page" id="pub">
+          <div class="section-title">PUBLICATIONS</div>
+          <button class="btn-primary" onclick="app.openModal('modal-publish')">+ Publier une annonce</button>
+          <div id="pubs-list"></div>
+        </div>
+
+        <!-- SETTINGS -->
+        <div class="page" id="settings">
+          <div class="section-title">PARAMÈTRES</div>
+          <div class="card" style="padding: 20px;">
+            <div class="form-group">
+              <label class="form-label">Notifications</label>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <input type="checkbox" id="notif-toggle" checked style="width:20px;height:20px;">
+                <span>Activer les notifications</span>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Thème</label>
+              <select class="form-select" id="theme-select">
+                <option>Clair</option>
+                <option>Sombre</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Langue</label>
+              <select class="form-select" id="lang-select">
+                <option>Français</option>
+                <option>English</option>
+              </select>
+            </div>
+            <button class="btn-primary" onclick="app.saveSettings()">Sauvegarder</button>
+            <button class="btn-primary" style="background:#ef4444;margin-top:10px;" onclick="app.clearAllData()">Effacer toutes les données</button>
+          </div>
+        </div>
+
+        <!-- PROFILE -->
+        <div class="page" id="profile">
+          <div class="section-title">PROFIL</div>
+          <div class="card" style="padding: 20px;">
+            <div class="form-group"><label class="form-label">Nom</label><input class="form-input" id="profile-name" value="Thomas"></div>
+            <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="profile-email" value="thomas@agency.fr"></div>
+            <button class="btn-primary" onclick="app.saveProfile()">Sauvegarder</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="modal" id="modal-add-prospect">
+  <div class="modal-sheet">
+    <div class="modal-title">Ajouter un prospect</div>
+    <button class="modal-close" onclick="app.closeModal('modal-add-prospect')">×</button>
+    <div class="form-group"><label class="form-label">Nom</label><input class="form-input" id="prospect-name" placeholder="Nom du prospect"></div>
+    <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="prospect-email" placeholder="Email"></div>
+    <div class="form-group"><label class="form-label">Téléphone</label><input class="form-input" id="prospect-phone" placeholder="Téléphone"></div>
+    <button class="btn-primary" onclick="app.addProspect()">Ajouter</button>
+  </div>
+</div>
+
+<div class="modal" id="modal-add-bien">
+  <div class="modal-sheet">
+    <div class="modal-title">Ajouter un bien</div>
+    <button class="modal-close" onclick="app.closeModal('modal-add-bien')">×</button>
+    <div class="form-group"><label class="form-label">Adresse</label><input class="form-input" id="bien-address" placeholder="Adresse"></div>
+    <div class="form-group"><label class="form-label">Prix</label><input class="form-input" type="number" id="bien-price" placeholder="Prix"></div>
+    <div class="form-group"><label class="form-label">Surface</label><input class="form-input" type="number" id="bien-surface" placeholder="Surface (m²)"></div>
+    <div class="form-group"><label class="form-label">Pièces</label><input class="form-input" type="number" id="bien-rooms" placeholder="Nombre de pièces"></div>
+    <button class="btn-primary" onclick="app.addBien()">Ajouter</button>
+  </div>
+</div>
+
+<div class="modal" id="modal-add-contact">
+  <div class="modal-sheet">
+    <div class="modal-title">Ajouter un contact</div>
+    <button class="modal-close" onclick="app.closeModal('modal-add-contact')">×</button>
+    <div class="form-group"><label class="form-label">Nom</label><input class="form-input" id="contact-name" placeholder="Nom"></div>
+    <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="contact-email" placeholder="Email"></div>
+    <div class="form-group"><label class="form-label">Téléphone</label><input class="form-input" id="contact-phone" placeholder="Téléphone"></div>
+    <button class="btn-primary" onclick="app.addContact()">Ajouter</button>
+  </div>
+</div>
+
+<div class="modal" id="modal-add-task">
+  <div class="modal-sheet">
+    <div class="modal-title">Ajouter une tâche</div>
+    <button class="modal-close" onclick="app.closeModal('modal-add-task')">×</button>
+    <div class="form-group"><label class="form-label">Description</label><input class="form-input" id="task-title" placeholder="Description de la tâche"></div>
+    <div class="form-group"><label class="form-label">Priorité</label><select class="form-select" id="task-priority"><option>Normal</option><option>Haute</option><option>Urgent</option></select></div>
+    <button class="btn-primary" onclick="app.addTask()">Ajouter</button>
+  </div>
+</div>
+
+<div class="modal" id="modal-new-message">
+  <div class="modal-sheet">
+    <div class="modal-title">Nouveau message</div>
+    <button class="modal-close" onclick="app.closeModal('modal-new-message')">×</button>
+    <div class="form-group"><label class="form-label">À</label><input class="form-input" id="msg-to" placeholder="Destinataire"></div>
+    <div class="form-group"><label class="form-label">Message</label><textarea class="form-textarea" id="msg-text" placeholder="Votre message" rows="4"></textarea></div>
+    <button class="btn-primary" onclick="app.addMessage()">Envoyer</button>
+  </div>
+</div>
+
+<div class="modal" id="modal-publish">
+  <div class="modal-sheet">
+    <div class="modal-title">Publier une annonce</div>
+    <button class="modal-close" onclick="app.closeModal('modal-publish')">×</button>
+    <div class="form-group"><label class="form-label">Titre</label><input class="form-input" id="pub-title" placeholder="Titre de l'annonce"></div>
+    <div class="form-group"><label class="form-label">Description</label><textarea class="form-textarea" id="pub-desc" placeholder="Description" rows="4"></textarea></div>
+    <button class="btn-primary" onclick="app.publishPub()">Publier</button>
+  </div>
+</div>
+
+<div class="modal" id="modal-edit-prospect">
+  <div class="modal-sheet">
+    <div class="modal-title">Éditer prospect</div>
+    <button class="modal-close" onclick="app.closeModal('modal-edit-prospect')">×</button>
+    <div class="form-group"><label class="form-label">Nom</label><input class="form-input" id="edit-prospect-name" placeholder="Nom"></div>
+    <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="edit-prospect-email" placeholder="Email"></div>
+    <div class="form-group"><label class="form-label">Téléphone</label><input class="form-input" id="edit-prospect-phone" placeholder="Téléphone"></div>
+    <button class="btn-primary" onclick="app.saveProspect()">Sauvegarder</button>
+  </div>
+</div>
+
+<div class="modal" id="modal-edit-bien">
+  <div class="modal-sheet">
+    <div class="modal-title">Éditer bien</div>
+    <button class="modal-close" onclick="app.closeModal('modal-edit-bien')">×</button>
+    <div class="form-group"><label class="form-label">Adresse</label><input class="form-input" id="edit-bien-address" placeholder="Adresse"></div>
+    <div class="form-group"><label class="form-label">Prix</label><input class="form-input" type="number" id="edit-bien-price" placeholder="Prix"></div>
+    <div class="form-group"><label class="form-label">Surface</label><input class="form-input" type="number" id="edit-bien-surface" placeholder="Surface (m²)"></div>
+    <div class="form-group"><label class="form-label">Pièces</label><input class="form-input" type="number" id="edit-bien-rooms" placeholder="Pièces"></div>
+    <button class="btn-primary" onclick="app.saveBien()">Sauvegarder</button>
+  </div>
+</div>
+
+<div class="modal" id="modal-edit-contact">
+  <div class="modal-sheet">
+    <div class="modal-title">Éditer contact</div>
+    <button class="modal-close" onclick="app.closeModal('modal-edit-contact')">×</button>
+    <div class="form-group"><label class="form-label">Nom</label><input class="form-input" id="edit-contact-name" placeholder="Nom"></div>
+    <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="edit-contact-email" placeholder="Email"></div>
+    <div class="form-group"><label class="form-label">Téléphone</label><input class="form-input" id="edit-contact-phone" placeholder="Téléphone"></div>
+    <button class="btn-primary" onclick="app.saveContact()">Sauvegarder</button>
+  </div>
+</div>
+
+<div class="modal" id="modal-edit-task">
+  <div class="modal-sheet">
+    <div class="modal-title">Éditer tâche</div>
+    <button class="modal-close" onclick="app.closeModal('modal-edit-task')">×</button>
+    <div class="form-group"><label class="form-label">Description</label><input class="form-input" id="edit-task-title" placeholder="Description"></div>
+    <div class="form-group"><label class="form-label">Priorité</label><select class="form-select" id="edit-task-priority"><option>Normal</option><option>Haute</option><option>Urgent</option></select></div>
+    <button class="btn-primary" onclick="app.saveTask()">Sauvegarder</button>
+  </div>
+</div>
+
+<div class="modal" id="modal-edit-message">
+  <div class="modal-sheet">
+    <div class="modal-title">Éditer message</div>
+    <button class="modal-close" onclick="app.closeModal('modal-edit-message')">×</button>
+    <div class="form-group"><label class="form-label">À</label><input class="form-input" id="edit-msg-to" placeholder="Destinataire"></div>
+    <div class="form-group"><label class="form-label">Message</label><textarea class="form-textarea" id="edit-msg-text" placeholder="Votre message" rows="4"></textarea></div>
+    <button class="btn-primary" onclick="app.saveMessage()">Sauvegarder</button>
+  </div>
+</div>
+
+<div class="modal" id="modal-edit-pub">
+  <div class="modal-sheet">
+    <div class="modal-title">Éditer publication</div>
+    <button class="modal-close" onclick="app.closeModal('modal-edit-pub')">×</button>
+    <div class="form-group"><label class="form-label">Titre</label><input class="form-input" id="edit-pub-title" placeholder="Titre"></div>
+    <div class="form-group"><label class="form-label">Description</label><textarea class="form-textarea" id="edit-pub-desc" placeholder="Description" rows="4"></textarea></div>
+    <button class="btn-primary" onclick="app.savePub()">Sauvegarder</button>
+  </div>
+</div>
+
+<div class="modal" id="modal-add-event">
+  <div class="modal-sheet">
+    <div class="modal-title">Ajouter un événement</div>
+    <button class="modal-close" onclick="app.closeModal('modal-add-event')">×</button>
+    <div class="form-group"><label class="form-label">Titre</label><input class="form-input" id="event-title" placeholder="Titre de l'événement"></div>
+    <div class="form-group"><label class="form-label">Date</label><input class="form-input" type="date" id="event-date"></div>
+    <div class="form-group"><label class="form-label">Heure</label><input class="form-input" type="time" id="event-time"></div>
+    <button class="btn-primary" onclick="app.addEvent()">Ajouter</button>
+  </div>
+</div>
+
+<script>
+const app = {
+  user: null,
+  data: { prospects: [], biens: [], contacts: [], tasks: [], voices: [], messages: [], pubs: [], events: [] },
+
+  init() {
+    const u = localStorage.getItem('user');
+    if (u) { this.user = JSON.parse(u); this.showApp(); }
+    this.loadData();
+  },
+
+  doLogin() {
+    const email = document.getElementById('email').value;
+    const pwd = document.getElementById('pwd').value;
+    if (!email || !pwd) return;
+    this.user = { email, name: email.split('@')[0] };
+    localStorage.setItem('user', JSON.stringify(this.user));
+    this.showApp();
+  },
+
+  showApp() {
+    document.getElementById('login').classList.add('hidden');
+    document.getElementById('app').classList.add('active');
+    document.getElementById('user-name').textContent = this.user.name;
+    document.getElementById('avatar').textContent = this.user.name[0].toUpperCase();
+    this.renderAllLists();
+  },
+
+  doLogout() {
+    localStorage.removeItem('user');
+    location.reload();
+  },
+
+  goPage(page) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById(page).classList.add('active');
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    event.target.closest('.nav-btn').classList.add('active');
+    document.querySelector('.scroll').scrollTop = 0;
+  },
+
+  openModal(id) { document.getElementById(id).classList.add('active'); },
+  closeModal(id) { document.getElementById(id).classList.remove('active'); },
+
+  addProspect() {
+    const name = document.getElementById('prospect-name').value;
+    const email = document.getElementById('prospect-email').value;
+    const phone = document.getElementById('prospect-phone').value;
+    if (!name) return;
+    this.data.prospects.push({ id: Date.now(), name, email, phone });
+    this.saveData();
+    this.renderProspects();
+    this.closeModal('modal-add-prospect');
+    document.getElementById('prospect-name').value = '';
+    document.getElementById('prospect-email').value = '';
+    document.getElementById('prospect-phone').value = '';
+  },
+
+  addBien() {
+    const addr = document.getElementById('bien-address').value;
+    const price = document.getElementById('bien-price').value;
+    const surface = document.getElementById('bien-surface').value;
+    const rooms = document.getElementById('bien-rooms').value;
+    if (!addr || !price) return;
+    this.data.biens.push({ id: Date.now(), addr, price, surface, rooms });
+    this.saveData();
+    this.renderBiens();
+    this.closeModal('modal-add-bien');
+    document.getElementById('bien-address').value = '';
+    document.getElementById('bien-price').value = '';
+    document.getElementById('bien-surface').value = '';
+    document.getElementById('bien-rooms').value = '';
+  },
+
+  addContact() {
+    const name = document.getElementById('contact-name').value;
+    const email = document.getElementById('contact-email').value;
+    const phone = document.getElementById('contact-phone').value;
+    if (!name) return;
+    this.data.contacts.push({ id: Date.now(), name, email, phone });
+    this.saveData();
+    this.renderContacts();
+    this.closeModal('modal-add-contact');
+    document.getElementById('contact-name').value = '';
+    document.getElementById('contact-email').value = '';
+    document.getElementById('contact-phone').value = '';
+  },
+
+  addTask() {
+    const title = document.getElementById('task-title').value;
+    const priority = document.getElementById('task-priority').value;
+    if (!title) return;
+    this.data.tasks.push({ id: Date.now(), title, priority });
+    this.saveData();
+    this.renderTasks();
+    this.closeModal('modal-add-task');
+    document.getElementById('task-title').value = '';
+  },
+
+  startVoiceRecord() {
+    const title = prompt('Titre du débrief:');
+    if (title) {
+      this.data.voices.push({ id: Date.now(), title, date: new Date().toLocaleDateString() });
+      this.saveData();
+      this.renderVoices();
+      alert('Débrief enregistré!');
+    }
+  },
+
+  addMessage() {
+    const to = document.getElementById('msg-to').value;
+    const text = document.getElementById('msg-text').value;
+    if (!to || !text) return;
+    this.data.messages.push({ id: Date.now(), to, text, date: new Date().toLocaleString() });
+    this.saveData();
+    this.renderMessages();
+    this.closeModal('modal-new-message');
+    document.getElementById('msg-to').value = '';
+    document.getElementById('msg-text').value = '';
+  },
+
+  publishPub() {
+    const title = document.getElementById('pub-title').value;
+    const desc = document.getElementById('pub-desc').value;
+    if (!title || !desc) return;
+    this.data.pubs.push({ id: Date.now(), title, desc });
+    this.saveData();
+    this.renderPubs();
+    this.closeModal('modal-publish');
+    document.getElementById('pub-title').value = '';
+    document.getElementById('pub-desc').value = '';
+  },
+
+  renderProspects() {
+    let html = '';
+    this.data.prospects.forEach(p => {
+      html += `<div class="list-item">
+        <div class="list-item-info" style="cursor:pointer;" onclick="app.editProspect(${p.id})">
+          <div class="list-item-title">${p.name}</div>
+          <div class="list-item-meta">${p.email} • ${p.phone}</div>
+        </div>
+        <div class="list-item-delete" onclick="app.deleteItem('prospects', ${p.id})"><i class="fas fa-trash"></i></div>
+      </div>`;
+    });
+    document.getElementById('prospects-list').innerHTML = html || '<div style="text-align:center;padding:20px;color:var(--text-light);">Aucun prospect</div>';
+  },
+
+  editProspect(id) {
+    const p = this.data.prospects.find(x => x.id === id);
+    if (p) {
+      this.editingId = id;
+      document.getElementById('edit-prospect-name').value = p.name;
+      document.getElementById('edit-prospect-email').value = p.email;
+      document.getElementById('edit-prospect-phone').value = p.phone;
+      this.openModal('modal-edit-prospect');
+    }
+  },
+
+  saveProspect() {
+    const p = this.data.prospects.find(x => x.id === this.editingId);
+    if (p) {
+      p.name = document.getElementById('edit-prospect-name').value;
+      p.email = document.getElementById('edit-prospect-email').value;
+      p.phone = document.getElementById('edit-prospect-phone').value;
+      this.saveData();
+      this.renderProspects();
+      this.closeModal('modal-edit-prospect');
+    }
+  },
+
+  renderBiens() {
+    let html = '';
+    const allBiens = [...this.getBiensFromNetty(), ...this.data.biens];
+    allBiens.forEach(b => {
+      const isUserBien = this.data.biens.some(x => x.id === b.id);
+      html += `<div class="list-item" style="flex-direction: column; align-items: flex-start;">
+        ${b.image ? `<img src="${b.image}" style="width:100%;height:120px;border-radius:8px;object-fit:cover;margin-bottom:8px;display:block;">` : ''}
+        <div class="list-item-info" style="width:100%;${isUserBien ? 'cursor:pointer;' : ''}" ${isUserBien ? `onclick="app.editBien(${b.id})"` : ''}>
+          <div class="list-item-title">${b.title || b.addr}</div>
+          <div class="list-item-meta">${b.price}€ • ${b.surface}m² • ${b.rooms} pièces</div>
+        </div>
+        ${isUserBien ? `<div class="list-item-delete" onclick="app.deleteItem('biens', ${b.id})"><i class="fas fa-trash"></i></div>` : ''}
+      </div>`;
+    });
+    document.getElementById('biens-list').innerHTML = html || '<div style="text-align:center;padding:20px;color:var(--text-light);">Aucun bien</div>';
+  },
+
+  getBiensFromNetty() {
+    return [
+      { title: "CASSIS MON AMOUR", price: 224900, surface: 21, rooms: 1, image: "https://img.netty.immo/productcw/theagency/2/VA3481/appartement-studio-1-piece-cassis-13260-1783690863-VA3481_3_l.jpg" },
+      { title: "7ème merveille du Prado", price: 510000, surface: 111, rooms: 5, image: "https://img.netty.immo/productcw/theagency/2/VA3435/appartement-t5-et-plus-5-pieces-marseille-13008-1770103943-VA3435_3_l.jpg" },
+      { title: "Bellissimo", price: 325000, surface: 81, rooms: 4, image: "https://img.netty.immo/productcw/theagency/2/VA3479/appartement-t3-4-4-pieces-marseille-13008-1784132083-VA3479_10_l.jpg" },
+      { title: "LES HAUTS DE BRETEUIL", price: 115000, surface: 44, rooms: 2, image: "https://img.netty.immo/productcw/theagency/2/VA3471/appartement-t2-2-pieces-marseille-13006-1782220459-VA3471_11_l.jpg" },
+      { title: "T2 - Belle de Mai", price: 75000, surface: 36, rooms: 2, image: "https://img.netty.immo/productcw/theagency/2/VA3487/appartement-t2-2-pieces-marseille-13003-1785743523-VA3487_5_l.jpg" },
+      { title: "Sur le Toit du Mirador", price: 199900, surface: 63, rooms: 4, image: "https://img.netty.immo/productcw/theagency/2/VA3465/appartement-t4-4-pieces-marseille-13005-1782235091-VA3465_11_l.jpg" }
+    ];
+  },
+
+  renderContacts() {
+    let html = '';
+    this.data.contacts.forEach(c => {
+      html += `<div class="list-item">
+        <div class="list-item-info" style="cursor:pointer;" onclick="app.editContact(${c.id})">
+          <div class="list-item-title">${c.name}</div>
+          <div class="list-item-meta">${c.email} • ${c.phone}</div>
+        </div>
+        <div class="list-item-delete" onclick="app.deleteItem('contacts', ${c.id})"><i class="fas fa-trash"></i></div>
+      </div>`;
+    });
+    document.getElementById('contacts-list').innerHTML = html || '<div style="text-align:center;padding:20px;color:var(--text-light);">Aucun contact</div>';
+  },
+
+  editContact(id) {
+    const c = this.data.contacts.find(x => x.id === id);
+    if (c) {
+      this.editingId = id;
+      document.getElementById('edit-contact-name').value = c.name;
+      document.getElementById('edit-contact-email').value = c.email;
+      document.getElementById('edit-contact-phone').value = c.phone;
+      this.openModal('modal-edit-contact');
+    }
+  },
+
+  saveContact() {
+    const c = this.data.contacts.find(x => x.id === this.editingId);
+    if (c) {
+      c.name = document.getElementById('edit-contact-name').value;
+      c.email = document.getElementById('edit-contact-email').value;
+      c.phone = document.getElementById('edit-contact-phone').value;
+      this.saveData();
+      this.renderContacts();
+      this.closeModal('modal-edit-contact');
+    }
+  },
+
+  renderTasks() {
+    let html = '';
+    this.data.tasks.forEach(t => {
+      html += `<div class="list-item">
+        <div class="list-item-info" style="cursor:pointer;" onclick="app.editTask(${t.id})">
+          <div class="list-item-title">${t.title}</div>
+          <div class="list-item-meta">Priorité: ${t.priority}</div>
+        </div>
+        <div class="list-item-delete" onclick="app.deleteItem('tasks', ${t.id})"><i class="fas fa-trash"></i></div>
+      </div>`;
+    });
+    document.getElementById('tasks-list').innerHTML = html || '<div style="text-align:center;padding:20px;color:var(--text-light);">Aucune tâche</div>';
+  },
+
+  editTask(id) {
+    const t = this.data.tasks.find(x => x.id === id);
+    if (t) {
+      this.editingId = id;
+      document.getElementById('edit-task-title').value = t.title;
+      document.getElementById('edit-task-priority').value = t.priority;
+      this.openModal('modal-edit-task');
+    }
+  },
+
+  saveTask() {
+    const t = this.data.tasks.find(x => x.id === this.editingId);
+    if (t) {
+      t.title = document.getElementById('edit-task-title').value;
+      t.priority = document.getElementById('edit-task-priority').value;
+      this.saveData();
+      this.renderTasks();
+      this.closeModal('modal-edit-task');
+    }
+  },
+
+  renderVoices() {
+    let html = '';
+    this.data.voices.forEach(v => {
+      html += `<div class="list-item">
+        <div class="list-item-info">
+          <div class="list-item-title">${v.title}</div>
+          <div class="list-item-meta">${v.date}</div>
+        </div>
+        <div class="list-item-delete" onclick="app.deleteItem('voices', ${v.id})"><i class="fas fa-trash"></i></div>
+      </div>`;
+    });
+    document.getElementById('voice-list').innerHTML = html || '<div style="text-align:center;padding:20px;color:var(--text-light);">Aucun débrief</div>';
+  },
+
+  renderMessages() {
+    let html = '';
+    this.data.messages.forEach(m => {
+      html += `<div class="list-item">
+        <div class="list-item-info" style="cursor:pointer;" onclick="app.editMessage(${m.id})">
+          <div class="list-item-title">${m.to}</div>
+          <div class="list-item-meta">${m.text.substring(0,40)}... • ${m.date}</div>
+        </div>
+        <div class="list-item-delete" onclick="app.deleteItem('messages', ${m.id})"><i class="fas fa-trash"></i></div>
+      </div>`;
+    });
+    document.getElementById('messages-list').innerHTML = html || '<div style="text-align:center;padding:20px;color:var(--text-light);">Aucun message</div>';
+  },
+
+  editMessage(id) {
+    const m = this.data.messages.find(x => x.id === id);
+    if (m) {
+      this.editingId = id;
+      document.getElementById('edit-msg-to').value = m.to;
+      document.getElementById('edit-msg-text').value = m.text;
+      this.openModal('modal-edit-message');
+    }
+  },
+
+  saveMessage() {
+    const m = this.data.messages.find(x => x.id === this.editingId);
+    if (m) {
+      m.to = document.getElementById('edit-msg-to').value;
+      m.text = document.getElementById('edit-msg-text').value;
+      m.date = new Date().toLocaleString();
+      this.saveData();
+      this.renderMessages();
+      this.closeModal('modal-edit-message');
+    }
+  },
+
+  renderPubs() {
+    let html = '';
+    this.data.pubs.forEach(p => {
+      html += `<div class="list-item">
+        <div class="list-item-info" style="cursor:pointer;" onclick="app.editPub(${p.id})">
+          <div class="list-item-title">${p.title}</div>
+          <div class="list-item-meta">${p.desc.substring(0,40)}...</div>
+        </div>
+        <div class="list-item-delete" onclick="app.deleteItem('pubs', ${p.id})"><i class="fas fa-trash"></i></div>
+      </div>`;
+    });
+    document.getElementById('pubs-list').innerHTML = html || '<div style="text-align:center;padding:20px;color:var(--text-light);">Aucune publication</div>';
+  },
+
+  editPub(id) {
+    const p = this.data.pubs.find(x => x.id === id);
+    if (p) {
+      this.editingId = id;
+      document.getElementById('edit-pub-title').value = p.title;
+      document.getElementById('edit-pub-desc').value = p.desc;
+      this.openModal('modal-edit-pub');
+    }
+  },
+
+  savePub() {
+    const p = this.data.pubs.find(x => x.id === this.editingId);
+    if (p) {
+      p.title = document.getElementById('edit-pub-title').value;
+      p.desc = document.getElementById('edit-pub-desc').value;
+      this.saveData();
+      this.renderPubs();
+      this.closeModal('modal-edit-pub');
+    }
+  },
+
+  renderAgenda() {
+    let html = '';
+    this.data.events.forEach(e => {
+      html += `<div class="list-item">
+        <div class="list-item-info" style="cursor:pointer;" onclick="app.editEvent(${e.id})">
+          <div class="list-item-title">${e.title}</div>
+          <div class="list-item-meta">${e.date} à ${e.time}</div>
+        </div>
+        <div class="list-item-delete" onclick="app.deleteItem('events', ${e.id})"><i class="fas fa-trash"></i></div>
+      </div>`;
+    });
+    document.getElementById('agenda-list').innerHTML = html || '<div style="text-align:center;padding:20px;color:var(--text-light);">Aucun événement</div>';
+  },
+
+  addEvent() {
+    const title = document.getElementById('event-title').value;
+    const date = document.getElementById('event-date').value;
+    const time = document.getElementById('event-time').value;
+    if (!title || !date) return;
+    this.data.events.push({ id: Date.now(), title, date, time });
+    this.saveData();
+    this.renderAgenda();
+    this.closeModal('modal-add-event');
+    document.getElementById('event-title').value = '';
+    document.getElementById('event-date').value = '';
+    document.getElementById('event-time').value = '';
+  },
+
+  editEvent(id) {
+    const e = this.data.events.find(x => x.id === id);
+    if (e) this.deleteItem('events', id);
+  },
+
+  renderAllLists() {
+    this.renderProspects();
+    this.renderBiens();
+    this.renderContacts();
+    this.renderTasks();
+    this.renderVoices();
+    this.renderMessages();
+    this.renderPubs();
+    this.renderAgenda();
+  },
+
+  deleteItem(type, id) {
+    if (confirm('Supprimer?')) {
+      this.data[type] = this.data[type].filter(item => item.id !== id);
+      this.saveData();
+      this[`render${type.charAt(0).toUpperCase()}${type.slice(1)}`]();
+    }
+  },
+
+  saveProfile() {
+    const name = document.getElementById('profile-name').value;
+    this.user.name = name;
+    localStorage.setItem('user', JSON.stringify(this.user));
+    document.getElementById('user-name').textContent = name;
+    document.getElementById('avatar').textContent = name[0].toUpperCase();
+    alert('Profil sauvegardé!');
+  },
+
+  saveSettings() {
+    const notif = document.getElementById('notif-toggle').checked;
+    const theme = document.getElementById('theme-select').value;
+    const lang = document.getElementById('lang-select').value;
+    localStorage.setItem('app-settings', JSON.stringify({ notif, theme, lang }));
+    alert('Paramètres sauvegardés!');
+  },
+
+  clearAllData() {
+    if (confirm('Êtes-vous sûr? Cette action est irréversible.')) {
+      this.data = { prospects: [], biens: [], contacts: [], tasks: [], voices: [], messages: [], pubs: [], events: [] };
+      this.saveData();
+      this.renderAllLists();
+      alert('Toutes les données ont été supprimées!');
+    }
+  },
+
+  editBien(id) {
+    const b = this.data.biens.find(x => x.id === id);
+    if (b) {
+      this.editingId = id;
+      document.getElementById('edit-bien-address').value = b.addr;
+      document.getElementById('edit-bien-price').value = b.price;
+      document.getElementById('edit-bien-surface').value = b.surface;
+      document.getElementById('edit-bien-rooms').value = b.rooms;
+      this.openModal('modal-edit-bien');
+    }
+  },
+
+  saveBien() {
+    const b = this.data.biens.find(x => x.id === this.editingId);
+    if (b) {
+      b.addr = document.getElementById('edit-bien-address').value;
+      b.price = document.getElementById('edit-bien-price').value;
+      b.surface = document.getElementById('edit-bien-surface').value;
+      b.rooms = document.getElementById('edit-bien-rooms').value;
+      this.saveData();
+      this.renderBiens();
+      this.closeModal('modal-edit-bien');
+    }
+  },
+
+  saveData() { localStorage.setItem('app-data', JSON.stringify(this.data)); },
+  loadData() { const d = localStorage.getItem('app-data'); if (d) this.data = JSON.parse(d); }
+};
+
+document.querySelectorAll('.modal').forEach(m => {
+  m.addEventListener('click', (e) => { if (e.target === m) m.classList.remove('active'); });
+});
+
+app.init();
+</script>
+
+</body>
+</html>
