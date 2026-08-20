@@ -74,7 +74,7 @@
     .grid {
       width: 100%;
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr 1fr 1fr;
       gap: 24px;
     }
 
@@ -188,6 +188,13 @@
     .footer-copyright {
       font-size: 11px;
       color: #64748B;
+    }
+
+    /* TABLET */
+    @media (max-width: 1024px) {
+      .grid {
+        grid-template-columns: 1fr 1fr;
+      }
     }
 
     /* MOBILE */
@@ -316,6 +323,19 @@
         <h2 class="card-title">Commercial</h2>
         <p class="card-label">CRM Pro</p>
         <p class="card-description">Votre cockpit complet de conseiller immobilier</p>
+        <div class="card-link">
+          Accéder <i class="fas fa-arrow-right"></i>
+        </div>
+      </a>
+
+      <!-- ADMIN -->
+      <a href="/admin-app.html" class="card">
+        <div class="icon-box">
+          <i class="fas fa-cog"></i>
+        </div>
+        <h2 class="card-title">Admin</h2>
+        <p class="card-label">Gestion</p>
+        <p class="card-description">Gérez utilisateurs, propriétés et transactions</p>
         <div class="card-link">
           Accéder <i class="fas fa-arrow-right"></i>
         </div>
