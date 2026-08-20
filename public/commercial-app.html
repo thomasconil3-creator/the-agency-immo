@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Velox IA - Espace Commercial Pro</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    :root {
+      --navy: #1B2D4E;
+      --navy-dark: #0F1A2E;
+      --gold: #C9A96E;
+      --gold-light: #DDB876;
+      --cyan: #00D9FF;
+      --pink: #E03E65;
+      --green: #0FA968;
+      --red: #EF4444;
+      --white: #F8FAFC;
+      --gray-500: #64748B;
+      --gray-300: #CBD5E1;
+      --bg: #0F1A2E;
+      --surface: #1B2D4E;
+      --text: #F8FAFC;
+      --text-secondary: #CBD5E1;
+      --font-serif: 'DM Serif Display', serif;
+      --font-sans: 'Outfit', -apple-system, sans-serif;
+      --transition: 300ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: linear-gradient(135deg, var(--bg) 0%, var(--navy-dark) 100%);
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* SPLASH SCREEN */
+    #splash {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-dark) 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      animation: fadeOut 0.5s ease forwards 2.5s;
+    }
+
+    @keyframes fadeOut {
+      to { opacity: 0; pointer-events: none; }
+    }
+
+    .splash-logo {
+      font-family: var(--font-serif);
+      font-size: 48px;
+      font-weight: 600;
+      background: linear-gradient(135deg, var(--white) 0%, var(--gold) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 20px;
+      letter-spacing: -1px;
+    }
+
+    .splash-text {
+      color: var(--text-secondary);
+      font-size: 14px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 40px;
+    }
+
+    .splash-loader {
+      width: 40px;
+      height: 40px;
+      border: 3px solid rgba(201, 169, 110, 0.2);
+      border-top-color: var(--gold);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* HEADER */
+    .app-header {
+      height: 70px;
+      background: rgba(15, 26, 46, 0.7);
+      backdrop-filter: blur(24px);
+      border-bottom: 1px solid rgba(201, 169, 110, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      z-index: 100;
+      position: relative;
+    }
+
+    .header-logo {
+      font-family: var(--font-serif);
+      font-size: 24px;
+      font-weight: 600;
+      background: linear-gradient(135deg, var(--white) 0%, var(--gold) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .header-user {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .header-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--gold) 0%, var(--pink) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--navy);
+      font-weight: 800;
+      font-size: 16px;
+    }
+
+    .header-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    /* CONTENT */
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      position: relative;
+      scroll-behavior: smooth;
+    }
+
+    .page {
+      display: none;
+      padding: 24px;
+      animation: pageIn 0.4s ease;
+      min-height: calc(100vh - 140px);
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    @keyframes pageIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* PROFILE PAGE */
+    #page-profile {
+      background: linear-gradient(135deg, rgba(27, 45, 78, 0.5) 0%, rgba(15, 26, 46, 0.3) 100%);
+    }
+
+    .profile-header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .profile-avatar-large {
+      width: 100px;
+      height: 100px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, var(--gold) 0%, var(--pink) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--navy);
+      font-weight: 800;
+      font-size: 48px;
+      margin: 0 auto 16px;
+      box-shadow: 0 8px 24px rgba(201, 169, 110, 0.2);
+    }
+
+    .profile-name {
+      font-family: var(--font-serif);
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--white);
+      margin-bottom: 8px;
+    }
+
+    .profile-role {
+      font-size: 14px;
+      color: var(--gold);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .stat-card {
+      background: rgba(42, 63, 95, 0.5);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(201, 169, 110, 0.1);
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+      transition: all var(--transition);
+    }
+
+    .stat-card:hover {
+      background: rgba(42, 63, 95, 0.7);
+      border-color: var(--gold);
+      transform: translateY(-4px);
+    }
+
+    .stat-value {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    /* CARDS */
+    .card {
+      background: rgba(42, 63, 95, 0.5);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(201, 169, 110, 0.1);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+      transition: all var(--transition);
+    }
+
+    .card:hover {
+      background: rgba(42, 63, 95, 0.7);
+      border-color: rgba(201, 169, 110, 0.3);
+      transform: translateY(-4px);
+      box-shadow: 0 8px 24px rgba(201, 169, 110, 0.15);
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-description {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    /* SECTION TITLE */
+    .section-title {
+      font-family: var(--font-serif);
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--white);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-subtitle {
+      font-size: 12px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-weight: 600;
+      margin: 24px 0 12px;
+    }
+
+    /* AGENDA SEMAINE */
+    .agenda-week {
+      background: rgba(42, 63, 95, 0.5);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(201, 169, 110, 0.1);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .week-header {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .day-header {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(201, 169, 110, 0.1);
+    }
+
+    .week-days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+    }
+
+    .day-cell {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(201, 169, 110, 0.1);
+      border-radius: 10px;
+      padding: 12px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: all var(--transition);
+      min-height: 80px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .day-cell:hover,
+    .day-cell.active {
+      background: rgba(201, 169, 110, 0.15);
+      border-color: var(--gold);
+      transform: translateY(-2px);
+    }
+
+    .day-number {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .day-events {
+      font-size: 10px;
+      color: var(--green);
+      font-weight: 600;
+    }
+
+    .event-item {
+      background: rgba(15, 169, 104, 0.2);
+      border: 1px solid rgba(15, 169, 104, 0.3);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+
+    .event-time {
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+
+    .event-desc {
+      color: var(--text-secondary);
+      font-size: 12px;
+    }
+
+    /* BIEN CARD */
+    .bien-card {
+      background: rgba(42, 63, 95, 0.5);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(201, 169, 110, 0.1);
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 16px;
+      transition: all var(--transition);
+      display: flex;
+      gap: 16px;
+    }
+
+    .bien-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--gold);
+      box-shadow: 0 8px 24px rgba(201, 169, 110, 0.15);
+    }
+
+    .bien-img {
+      width: 80px;
+      height: 80px;
+      background: linear-gradient(135deg, var(--gold) 0%, var(--pink) 100%);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      flex-shrink: 0;
+    }
+
+    .bien-info {
+      flex: 1;
+      padding: 12px 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .bien-title {
+      font-weight: 700;
+      color: var(--white);
+      margin-bottom: 4px;
+      font-size: 14px;
+    }
+
+    .bien-meta {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .bien-price {
+      font-weight: 700;
+      color: var(--gold);
+      font-size: 14px;
+    }
+
+    /* BUTTONS */
+    .btn {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all var(--transition);
+      font-family: var(--font-sans);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 100%);
+      color: var(--navy);
+      box-shadow: 0 4px 16px rgba(201, 169, 110, 0.3);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(201, 169, 110, 0.4);
+    }
+
+    .btn-large {
+      width: 100%;
+      padding: 16px 24px;
+    }
+
+    /* BOTTOM NAV */
+    .bottom-nav {
+      height: 80px;
+      background: rgba(15, 26, 46, 0.7);
+      backdrop-filter: blur(24px);
+      border-top: 1px solid rgba(201, 169, 110, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      z-index: 100;
+    }
+
+    .nav-item {
+      flex: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: all var(--transition);
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+    }
+
+    .nav-item.active {
+      color: var(--gold);
+      background: rgba(201, 169, 110, 0.08);
+    }
+
+    .nav-icon {
+      font-size: 24px;
+    }
+
+    .nav-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* INPUT FIELDS */
+    input, textarea, select {
+      width: 100%;
+      padding: 12px 16px;
+      background: rgba(42, 63, 95, 0.4);
+      border: 1px solid rgba(201, 169, 110, 0.15);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      transition: all var(--transition);
+      margin-bottom: 12px;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      background: rgba(42, 63, 95, 0.6);
+      border-color: var(--gold);
+      box-shadow: 0 0 12px rgba(201, 169, 110, 0.2);
+    }
+
+    input::placeholder {
+      color: var(--text-secondary);
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 640px) {
+      .app-header {
+        padding: 0 16px;
+        height: 60px;
+      }
+
+      .page {
+        padding: 16px;
+      }
+
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .section-title {
+        font-size: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- SPLASH SCREEN -->
+  <div id="splash">
+    <div class="splash-logo">VELOX IA</div>
+    <div class="splash-text">Espace Commercial Pro</div>
+    <div class="splash-loader"></div>
+  </div>
+
+  <!-- HEADER -->
+  <div class="app-header">
+    <div class="header-logo">VELOX IA</div>
+    <div class="header-user" onclick="app.switchTab('profile')">
+      <div class="header-avatar">TC</div>
+      <div>
+        <div class="header-name" id="header-user-name">Thomas Conil</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+    <!-- PAGE: PROFILE -->
+    <div id="page-profile" class="page active">
+      <div class="profile-header">
+        <div class="profile-avatar-large">TC</div>
+        <div class="profile-name">Thomas Conil</div>
+        <div class="profile-role">Conseiller Commercial Senior</div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-value">38</div>
+          <div class="stat-label">Contacts</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">12</div>
+          <div class="stat-label">Visites</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">42%</div>
+          <div class="stat-label">Closing</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">€2.3M</div>
+          <div class="stat-label">CA</div>
+        </div>
+      </div>
+
+      <div class="section-subtitle">Initialisation</div>
+      <div class="card">
+        <div class="card-title">
+          <i class="fas fa-check-circle"></i>
+          Paramètres Profil
+        </div>
+        <div class="card-description">
+          Connectez votre compte Netty pour synchroniser visites et contacts en temps réel
+        </div>
+        <button class="btn btn-primary btn-large" style="margin-top: 16px;">
+          <i class="fas fa-plug"></i>
+          Connecter API Netty
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <i class="fas fa-bell"></i>
+          Notifications Push
+        </div>
+        <div class="card-description">
+          Recevez les alertes de contacts chauds et rappels de visite
+        </div>
+        <label style="display: flex; align-items: center; gap: 12px; margin-top: 12px; cursor: pointer;">
+          <input type="checkbox" checked>
+          <span>Activées</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- PAGE: WALL / BIENS -->
+    <div id="page-wall" class="page">
+      <div class="section-title">
+        <i class="fas fa-home"></i>
+        Biens Disponibles
+      </div>
+
+      <div id="biens-list">
+        <div class="bien-card">
+          <div class="bien-img">🏠</div>
+          <div class="bien-info">
+            <div class="bien-title">Appartement Prestige - 7ème</div>
+            <div class="bien-meta">150 m² • 4 pièces</div>
+            <div class="bien-price">€850 000</div>
+          </div>
+        </div>
+
+        <div class="bien-card">
+          <div class="bien-img">🏢</div>
+          <div class="bien-info">
+            <div class="bien-title">Studio Moderne - Marais</div>
+            <div class="bien-meta">35 m² • 1 pièce</div>
+            <div class="bien-price">€450 000</div>
+          </div>
+        </div>
+
+        <div class="bien-card">
+          <div class="bien-img">🏠</div>
+          <div class="bien-info">
+            <div class="bien-title">Maison Neuilly - Prestige</div>
+            <div class="bien-meta">280 m² • 7 pièces</div>
+            <div class="bien-price">€2.5M</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE: VELOX RECORD (VOICE) -->
+    <div id="page-voice" class="page">
+      <div class="section-title">
+        <i class="fas fa-microphone"></i>
+        Velox Record
+      </div>
+
+      <div class="card">
+        <div class="card-title">Démarrer un débrief vocal</div>
+        <div class="card-description">
+          Dictez vos notes de visite, contacts, négociations — Velox Record génère automatiquement notes CRM, SMS client, tâches
+        </div>
+        <button class="btn btn-primary btn-large" style="margin-top: 16px;" id="btn-voice">
+          <i class="fas fa-microphone"></i>
+          Commencer l'enregistrement
+        </button>
+      </div>
+
+      <div class="section-subtitle">Derniers débriefs</div>
+      <div class="card">
+        <div class="card-title">18/08 - 14h00 - Visite Prestige</div>
+        <div class="card-description">
+          Client très intéressé, budget confirmé 450K, visite bien conforme. SMS de remerciement envoyé automatiquement.
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE: VISITES / AGENDA SEMAINE -->
+    <div id="page-visites" class="page">
+      <div class="section-title">
+        <i class="fas fa-calendar"></i>
+        Agenda Semaine
+      </div>
+
+      <div class="agenda-week">
+        <div class="week-header">
+          <div class="day-header">Lun</div>
+          <div class="day-header">Mar</div>
+          <div class="day-header">Mer</div>
+          <div class="day-header">Jeu</div>
+          <div class="day-header">Ven</div>
+          <div class="day-header">Sam</div>
+          <div class="day-header">Dim</div>
+        </div>
+
+        <div class="week-days">
+          <div class="day-cell active">
+            <div class="day-number">18</div>
+            <div class="day-events">1 visite</div>
+          </div>
+          <div class="day-cell">
+            <div class="day-number">19</div>
+            <div class="day-events">—</div>
+          </div>
+          <div class="day-cell">
+            <div class="day-number">20</div>
+            <div class="day-events">2 visites</div>
+          </div>
+          <div class="day-cell">
+            <div class="day-number">21</div>
+            <div class="day-events">1 visite</div>
+          </div>
+          <div class="day-cell">
+            <div class="day-number">22</div>
+            <div class="day-events">3 visites</div>
+          </div>
+          <div class="day-cell">
+            <div class="day-number">23</div>
+            <div class="day-events">—</div>
+          </div>
+          <div class="day-cell">
+            <div class="day-number">24</div>
+            <div class="day-events">—</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-subtitle">Visites Programmées</div>
+
+      <div class="event-item">
+        <div class="event-time">Lun 18 • 14h00</div>
+        <div class="event-desc">Appartement Prestige 7ème • Mme. Lefevre</div>
+      </div>
+
+      <div class="event-item">
+        <div class="event-time">Mer 20 • 10h30</div>
+        <div class="event-desc">Studio Marais • Mr. Martin</div>
+      </div>
+
+      <div class="event-item">
+        <div class="event-time">Mer 20 • 15h00</div>
+        <div class="event-desc">Maison Neuilly • Mme. Dupont</div>
+      </div>
+
+      <div class="event-item">
+        <div class="event-time">Jeu 21 • 11h00</div>
+        <div class="event-desc">Appartement Chatelet • Mr. Bernard</div>
+      </div>
+
+      <button class="btn btn-primary btn-large" style="margin-top: 16px;">
+        <i class="fas fa-plus"></i>
+        Créer une visite
+      </button>
+    </div>
+
+    <!-- PAGE: SIMULATEUR -->
+    <div id="page-simulateur" class="page">
+      <div class="section-title">
+        <i class="fas fa-calculator"></i>
+        Simulateur Négociation
+      </div>
+
+      <div class="card">
+        <div class="card-title">Calculer mensualité acheteur</div>
+        <input type="number" id="asking-price" placeholder="Prix demandé" value="500000">
+        <input type="number" id="offer-price" placeholder="Offre client" value="480000">
+        <input type="number" id="down-payment" placeholder="Apport %" value="20">
+        <button class="btn btn-primary btn-large" id="btn-calc">
+          <i class="fas fa-calculator"></i>
+          Calculer
+        </button>
+      </div>
+
+      <div id="result-calc"></div>
+    </div>
+
+    <!-- PAGE: KPI DASHBOARD -->
+    <div id="page-kpi" class="page">
+      <div class="section-title">
+        <i class="fas fa-chart-line"></i>
+        KPI Dashboard
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-value">€2.3M</div>
+          <div class="stat-label">Chiffre Affaires</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">45</div>
+          <div class="stat-label">Transactions</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">38%</div>
+          <div class="stat-label">Taux Closing</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">4.8/5</div>
+          <div class="stat-label">Satisfaction</div>
+        </div>
+      </div>
+
+      <div class="section-subtitle">Dernière Semaine</div>
+      <div class="card">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 12px;">
+          <div>
+            <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 8px;">Visites</div>
+            <div style="font-size: 24px; font-weight: 800; color: var(--gold);">24</div>
+          </div>
+          <div>
+            <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 8px;">Offres</div>
+            <div style="font-size: 24px; font-weight: 800; color: var(--gold);">12</div>
+          </div>
+          <div>
+            <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 8px;">Signatures</div>
+            <div style="font-size: 24px; font-weight: 800; color: var(--green);">6</div>
+          </div>
+          <div>
+            <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 8px;">Contacts Chauds</div>
+            <div style="font-size: 24px; font-weight: 800; color: var(--pink);">8</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav">
+    <button class="nav-item active" data-tab="profile" onclick="app.switchTab('profile')">
+      <i class="nav-icon fas fa-user"></i>
+      <span class="nav-label">Profil</span>
+    </button>
+    <button class="nav-item" data-tab="wall" onclick="app.switchTab('wall')">
+      <i class="nav-icon fas fa-home"></i>
+      <span class="nav-label">Biens</span>
+    </button>
+    <button class="nav-item" data-tab="voice" onclick="app.switchTab('voice')">
+      <i class="nav-icon fas fa-microphone"></i>
+      <span class="nav-label">Voice</span>
+    </button>
+    <button class="nav-item" data-tab="visites" onclick="app.switchTab('visites')">
+      <i class="nav-icon fas fa-calendar"></i>
+      <span class="nav-label">Visites</span>
+    </button>
+    <button class="nav-item" data-tab="simulateur" onclick="app.switchTab('simulateur')">
+      <i class="nav-icon fas fa-calculator"></i>
+      <span class="nav-label">Négo</span>
+    </button>
+    <button class="nav-item" data-tab="kpi" onclick="app.switchTab('kpi')">
+      <i class="nav-icon fas fa-chart-line"></i>
+      <span class="nav-label">KPI</span>
+    </button>
+  </div>
+
+  <script>
+    class VeloxIAApp {
+      constructor() {
+        this.currentTab = 'profile';
+        this.init();
+      }
+
+      init() {
+        console.log('[VeloxIA] Initializing Pro App');
+
+        // Bind events
+        document.getElementById('btn-voice')?.addEventListener('click', () => this.voice());
+        document.getElementById('btn-calc')?.addEventListener('click', () => this.calculate());
+
+        // Simulate Netty API connection
+        this.connectNetty();
+      }
+
+      switchTab(tabName) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+        document.getElementById(`page-${tabName}`)?.classList.add('active');
+        document.querySelector(`[data-tab="${tabName}"]`)?.classList.add('active');
+
+        this.currentTab = tabName;
+        this.haptic('light');
+      }
+
+      connectNetty() {
+        console.log('[VeloxIA] Connecting to Netty API...');
+        // Simulated Netty API connection
+        setTimeout(() => {
+          console.log('[VeloxIA] Netty API connected - syncing visites, contacts, biens...');
+        }, 500);
+      }
+
+      voice() {
+        alert('🎙️ Velox Record - Démarrage enregistrement vocal\n\nIntégration complète API Netty en cours...');
+        this.haptic('success');
+      }
+
+      calculate() {
+        const asking = parseFloat(document.getElementById('asking-price').value) || 0;
+        const offer = parseFloat(document.getElementById('offer-price').value) || 0;
+        const down = parseFloat(document.getElementById('down-payment').value) || 20;
+
+        if (!asking || !offer) return alert('Remplissez les prix');
+
+        const loan = offer - (offer * down / 100);
+        const rate = 3.5 / 100 / 12;
+        const months = 25 * 12;
+        const monthly = loan * (rate * Math.pow(1 + rate, months)) / (Math.pow(1 + rate, months) - 1);
+
+        document.getElementById('result-calc').innerHTML = `
+          <div class="card" style="background: rgba(201, 169, 110, 0.1); border-color: rgba(201, 169, 110, 0.3); margin-top: 20px;">
+            <div class="card-title" style="color: var(--gold);">💰 Résultat</div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 12px;">
+              <div>
+                <div style="font-size: 11px; color: var(--text-secondary); margin-bottom: 4px;">Mensualité</div>
+                <div style="font-size: 20px; font-weight: 700; color: var(--gold);">${monthly.toLocaleString('fr-FR', { maximumFractionDigits: 0 })} €</div>
+              </div>
+              <div>
+                <div style="font-size: 11px; color: var(--text-secondary); margin-bottom: 4px;">Emprunt</div>
+                <div style="font-size: 20px; font-weight: 700; color: var(--green);">${loan.toLocaleString('fr-FR', { maximumFractionDigits: 0 })} €</div>
+              </div>
+            </div>
+            <div style="font-size: 12px; color: var(--text-secondary); margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(201, 169, 110, 0.2);">
+              25 ans • Taux 3.5% • Écart prix: ${Math.abs(offer - asking).toLocaleString('fr-FR', { maximumFractionDigits: 0 })} €
+            </div>
+          </div>
+        `;
+
+        this.haptic('success');
+      }
+
+      haptic(pattern = 'light') {
+        if (navigator.vibrate) {
+          const patterns = { light: [10], success: [10, 50, 10] };
+          navigator.vibrate(patterns[pattern] || [10]);
+        }
+      }
+    }
+
+    window.app = new VeloxIAApp();
+  </script>
+</body>
+</html>
