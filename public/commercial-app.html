@@ -591,77 +591,109 @@
 
   <!-- CONTENT -->
   <div class="content">
-    <!-- PAGE: PROFILE -->
+    <!-- PAGE: PROFILE / DASHBOARD -->
     <div id="page-profile" class="page active">
-      <div class="profile-header">
-        <div class="profile-avatar-large">TC</div>
-        <div class="profile-name">Thomas Conil</div>
-        <div class="profile-role">Conseiller Commercial Senior</div>
+      <div style="margin-bottom: 32px;">
+        <h1 style="font-size: 32px; font-weight: 700; margin-bottom: 4px;">Bienvenue, Thomas 👋</h1>
+        <p style="color: var(--text-secondary); font-size: 14px;">Voici ce qui mérite votre attention aujourd'hui</p>
       </div>
 
-      <div class="stats-grid">
-        <div class="stat-card">
-          <div class="stat-value">38</div>
-          <div class="stat-label">Contacts</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-value">12</div>
-          <div class="stat-label">Visites</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-value">42%</div>
-          <div class="stat-label">Closing</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-value">€2.3M</div>
-          <div class="stat-label">CA</div>
+      <!-- PRIORITÉ DU JOUR -->
+      <div style="background: linear-gradient(135deg, rgba(201, 169, 110, 0.1) 0%, rgba(201, 169, 110, 0.05) 100%); border: 2px solid rgba(201, 169, 110, 0.3); border-radius: 16px; padding: 20px; margin-bottom: 24px; position: relative; overflow: hidden;">
+        <div style="position: absolute; top: 0; right: 0; width: 100px; height: 100px; background: radial-gradient(circle, rgba(201, 169, 110, 0.15) 0%, transparent 70%); border-radius: 50%; pointer-events: none;"></div>
+        <div style="position: relative; z-index: 1;">
+          <div style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--gold); margin-bottom: 12px;">🎯 Priorité</div>
+          <div style="display: grid; grid-template-columns: 1fr auto; gap: 20px; align-items: center;">
+            <div>
+              <div style="font-size: 18px; font-weight: 700; color: var(--white); margin-bottom: 8px;">Karim Belhadj</div>
+              <div style="font-size: 13px; color: var(--text-secondary); margin-bottom: 12px;">Budget: <strong style="color: var(--gold);">850 000 €</strong></div>
+              <div style="font-size: 12px; color: var(--text-secondary);">Dernier contact: il y a 4 jours</div>
+            </div>
+            <button class="btn btn-primary" style="padding: 10px 20px; font-size: 13px; width: auto;">
+              <i class="fas fa-phone"></i> Relancer
+            </button>
+          </div>
         </div>
       </div>
 
-      <div class="section-subtitle">Initialisation</div>
-      <div class="card">
-        <div class="card-title">
-          <i class="fas fa-check-circle"></i>
-          Paramètres Profil
+      <!-- KPI SECTION -->
+      <div style="margin-bottom: 28px;">
+        <div style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--text-secondary); margin-bottom: 12px;">Aujourd'hui</div>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-value" style="font-size: 32px;">€2.3M</div>
+            <div class="stat-label">CA Prévisionnel</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">8</div>
+            <div class="stat-label">Leads Actifs</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">3</div>
+            <div class="stat-label">Visites Prévues</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">€42K</div>
+            <div class="stat-label">Commissions En Attente</div>
+          </div>
         </div>
-        <div class="card-description">
-          Connectez votre compte Netty pour synchroniser visites et contacts en temps réel
-        </div>
-        <button class="btn btn-primary btn-large" style="margin-top: 16px;">
-          <i class="fas fa-plug"></i>
-          Connecter API Netty
-        </button>
       </div>
 
-      <div class="card">
-        <div class="card-title">
-          <i class="fas fa-bell"></i>
-          Notifications Push
+      <!-- PROGRESS CARDS -->
+      <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 28px;">
+        <div class="card" style="margin-bottom: 0;">
+          <div style="font-size: 12px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 8px;">Offres</div>
+          <div style="font-size: 24px; font-weight: 800; color: var(--gold);">2</div>
+          <div style="font-size: 11px; color: var(--text-secondary); margin-top: 4px;">en cours</div>
         </div>
-        <div class="card-description">
-          Recevez les alertes de contacts chauds et rappels de visite
+        <div class="card" style="margin-bottom: 0;">
+          <div style="font-size: 12px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 8px;">Tâches</div>
+          <div style="font-size: 24px; font-weight: 800; color: var(--green);">5</div>
+          <div style="font-size: 11px; color: var(--text-secondary); margin-top: 4px;">à faire</div>
         </div>
-        <label style="display: flex; align-items: center; gap: 12px; margin-top: 12px; cursor: pointer;">
-          <input type="checkbox" checked>
-          <span>Activées</span>
-        </label>
+      </div>
+
+      <!-- SETUP SECTION -->
+      <div style="margin-bottom: 24px;">
+        <div style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--text-secondary); margin-bottom: 12px;">Configuration</div>
+        <div class="card">
+          <div class="card-title">
+            <i class="fas fa-plug"></i>
+            Connecter Netty
+          </div>
+          <div class="card-description">
+            Synchronisez visites et contacts en temps réel pour une productivité maximale
+          </div>
+          <button class="btn btn-primary btn-large" style="margin-top: 16px;">
+            <i class="fas fa-plug"></i> Connecter API
+          </button>
+        </div>
       </div>
     </div>
 
     <!-- PAGE: WALL / BIENS -->
     <div id="page-wall" class="page">
-      <div class="section-title">
+      <h2 class="section-title" style="margin-bottom: 20px;">
         <i class="fas fa-home"></i>
-        Biens Disponibles
-      </div>
+        Portefeuille Biens
+      </h2>
+      <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 16px;">30 propriétés disponibles • Mise à jour Netty en temps réel</p>
 
-      <div id="biens-list">
+      <div id="biens-list" style="display: grid; gap: 12px;">
         <div class="bien-card">
           <div class="bien-img">🏠</div>
           <div class="bien-info">
             <div class="bien-title">Appartement Prestige - 7ème</div>
-            <div class="bien-meta">150 m² • 4 pièces</div>
+            <div class="bien-meta">150 m² • 4 pièces • Rénové</div>
             <div class="bien-price">€850 000</div>
+          </div>
+          <div style="display: flex; gap: 8px; padding-right: 8px;">
+            <button style="width: 36px; height: 36px; border-radius: 8px; background: rgba(201, 169, 110, 0.1); border: 1px solid rgba(201, 169, 110, 0.2); color: var(--gold); cursor: pointer; font-size: 14px; transition: all 300ms;" onmouseover="this.style.background='rgba(201, 169, 110, 0.2)'" onmouseout="this.style.background='rgba(201, 169, 110, 0.1)'">
+              <i class="fas fa-share-alt"></i>
+            </button>
+            <button style="width: 36px; height: 36px; border-radius: 8px; background: rgba(201, 169, 110, 0.1); border: 1px solid rgba(201, 169, 110, 0.2); color: var(--gold); cursor: pointer; font-size: 14px; transition: all 300ms;" onmouseover="this.style.background='rgba(201, 169, 110, 0.2)'" onmouseout="this.style.background='rgba(201, 169, 110, 0.1)'">
+              <i class="fas fa-edit"></i>
+            </button>
           </div>
         </div>
 
@@ -669,8 +701,16 @@
           <div class="bien-img">🏢</div>
           <div class="bien-info">
             <div class="bien-title">Studio Moderne - Marais</div>
-            <div class="bien-meta">35 m² • 1 pièce</div>
+            <div class="bien-meta">35 m² • 1 pièce • Centre historique</div>
             <div class="bien-price">€450 000</div>
+          </div>
+          <div style="display: flex; gap: 8px; padding-right: 8px;">
+            <button style="width: 36px; height: 36px; border-radius: 8px; background: rgba(201, 169, 110, 0.1); border: 1px solid rgba(201, 169, 110, 0.2); color: var(--gold); cursor: pointer; font-size: 14px; transition: all 300ms;" onmouseover="this.style.background='rgba(201, 169, 110, 0.2)'" onmouseout="this.style.background='rgba(201, 169, 110, 0.1)'">
+              <i class="fas fa-share-alt"></i>
+            </button>
+            <button style="width: 36px; height: 36px; border-radius: 8px; background: rgba(201, 169, 110, 0.1); border: 1px solid rgba(201, 169, 110, 0.2); color: var(--gold); cursor: pointer; font-size: 14px; transition: all 300ms;" onmouseover="this.style.background='rgba(201, 169, 110, 0.2)'" onmouseout="this.style.background='rgba(201, 169, 110, 0.1)'">
+              <i class="fas fa-edit"></i>
+            </button>
           </div>
         </div>
 
@@ -678,8 +718,16 @@
           <div class="bien-img">🏠</div>
           <div class="bien-info">
             <div class="bien-title">Maison Neuilly - Prestige</div>
-            <div class="bien-meta">280 m² • 7 pièces</div>
+            <div class="bien-meta">280 m² • 7 pièces • Jardin 1500m²</div>
             <div class="bien-price">€2.5M</div>
+          </div>
+          <div style="display: flex; gap: 8px; padding-right: 8px;">
+            <button style="width: 36px; height: 36px; border-radius: 8px; background: rgba(201, 169, 110, 0.1); border: 1px solid rgba(201, 169, 110, 0.2); color: var(--gold); cursor: pointer; font-size: 14px; transition: all 300ms;" onmouseover="this.style.background='rgba(201, 169, 110, 0.2)'" onmouseout="this.style.background='rgba(201, 169, 110, 0.1)'">
+              <i class="fas fa-share-alt"></i>
+            </button>
+            <button style="width: 36px; height: 36px; border-radius: 8px; background: rgba(201, 169, 110, 0.1); border: 1px solid rgba(201, 169, 110, 0.2); color: var(--gold); cursor: pointer; font-size: 14px; transition: all 300ms;" onmouseover="this.style.background='rgba(201, 169, 110, 0.2)'" onmouseout="this.style.background='rgba(201, 169, 110, 0.1)'">
+              <i class="fas fa-edit"></i>
+            </button>
           </div>
         </div>
       </div>
