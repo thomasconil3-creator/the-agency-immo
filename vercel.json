@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "buildCommand": "npm install",
+  "buildCommand": "echo 'Building static PWA'",
   "outputDirectory": "public",
   "env": {
     "DATABASE_URL": "@database_url",
