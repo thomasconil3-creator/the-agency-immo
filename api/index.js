@@ -313,8 +313,8 @@ app.delete('/api/events/:id', authenticateToken, async (req, res) => {
   }
 });
 
-// Anniversaires - Endpoint pour envoyer les souhaits
-app.post('/api/birthdays/check', async (req, res) => {
+// Anniversaires - Endpoint pour envoyer les souhaits (GET pour Vercel cron, POST pour manuel)
+const checkBirthdays = async (req, res) => {
   try {
     const today = new Date();
     const month = String(today.getMonth() + 1).padStart(2, '0');
@@ -327,30 +327,35 @@ app.post('/api/birthdays/check', async (req, res) => {
     );
 
     for (const user of result.rows) {
-      await sgMail.send({
-        to: user.email,
-        from: 't.conil@the-agency-immo.fr',
-        subject: '🎂 Bon anniversaire!',
-        html: `
-          <h2>Joyeux Anniversaire ${user.name}! 🎉</h2>
-          <p>Toute l'équipe de The Agency Immo te souhaite une excellente journée!</p>
-          <p>Merci de faire partie de notre belle communauté immobilière.</p>
-          <p>Cordialement,<br>The Agency Immo Team</p>
-        `
-      });
+      if (SENDGRID_API_KEY) {
+        await sgMail.send({
+          to: user.email,
+          from: 't.conil@the-agency-immo.fr',
+          subject: '🎂 Bon anniversaire!',
+          html: `
+            <h2>Joyeux Anniversaire ${user.name}! 🎉</h2>
+            <p>Toute l'équipe de The Agency Immo te souhaite une excellente journée!</p>
+            <p>Merci de faire partie de notre belle communauté immobilière.</p>
+            <p>Cordialement,<br>The Agency Immo Team</p>
+          `
+        });
 
-      // Notify admin
-      await sendAdminNotification('🎂 Anniversaire', `
-        <p><strong>${user.name}</strong> fête son anniversaire aujourd'hui!</p>
-        <p><strong>Email:</strong> ${user.email}</p>
-      `);
+        // Notify admin
+        await sendAdminNotification('🎂 Anniversaire', `
+          <p><strong>${user.name}</strong> fête son anniversaire aujourd'hui!</p>
+          <p><strong>Email:</strong> ${user.email}</p>
+        `);
+      }
     }
 
-    res.json({ birthdays_found: result.rows.length });
+    res.json({ success: true, birthdays_found: result.rows.length });
   } catch (err) {
     res.status(400).json({ error: err.message });
   }
-});
+};
+
+app.get('/api/birthdays/check', checkBirthdays);
+app.post('/api/birthdays/check', checkBirthdays);
 
 // Health check
 app.get('/api/health', (req, res) => {

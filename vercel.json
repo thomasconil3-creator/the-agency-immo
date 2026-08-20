@@ -31,5 +31,11 @@
         }
       ]
     }
+  ],
+  "crons": [
+    {
+      "path": "/api/birthdays/check",
+      "schedule": "0 8 * * *"
+    }
   ]
 }
