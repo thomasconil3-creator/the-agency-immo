@@ -3,9 +3,15 @@ const { Pool } = require('pg');
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcrypt');
 const cors = require('cors');
+const sgMail = require('@sendgrid/mail');
 
 const app = express();
 const JWT_SECRET = process.env.JWT_SECRET || 'dev-secret-key-change-in-production';
+const SENDGRID_API_KEY = process.env.SENDGRID_API_KEY;
+
+if (SENDGRID_API_KEY) {
+  sgMail.setApiKey(SENDGRID_API_KEY);
+}
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
@@ -35,8 +41,27 @@ app.post('/api/auth/register', async (req, res) => {
       'INSERT INTO users (email, password_hash, name, role) VALUES ($1, $2, $3, $4) RETURNING id, email, name, role',
       [email, hashedPassword, name, role || 'commercial']
     );
-    const token = jwt.sign({ id: result.rows[0].id, email }, JWT_SECRET, { expiresIn: '7d' });
-    res.json({ user: result.rows[0], token });
+    const user = result.rows[0];
+    const token = jwt.sign({ id: user.id, email }, JWT_SECRET, { expiresIn: '7d' });
+
+    // Send welcome email
+    if (SENDGRID_API_KEY) {
+      await sgMail.send({
+        to: email,
+        from: 't.conil@the-agency-immo.fr',
+        subject: 'Bienvenue sur The Agency Immo! 🏢',
+        html: `
+          <h2>Bienvenue ${name}!</h2>
+          <p>Votre compte ${role} a été créé avec succès.</p>
+          <p><strong>Email:</strong> ${email}</p>
+          <p><strong>Rôle:</strong> ${role}</p>
+          <p>Vous pouvez maintenant vous connecter à l'application.</p>
+          <p>Cordialement,<br>The Agency Immo Team</p>
+        `
+      });
+    }
+
+    res.json({ user, token });
   } catch (err) {
     res.status(400).json({ error: err.message });
   }
