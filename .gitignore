@@ -1,0 +1,21 @@
+.vercel
+node_modules/
+.env
+.env.local
+.git
+.DS_Store
+*.log
+.vscode/
+.idea/
+.vs/
+
+# Ignore nested repos
+pwa-repo/
+the-agency-immo-clean/
+The\ agency\ immo\ application/
+ios-repo/
+parcachien-mobile/
+paslechoix-app/
+tc-studio/
+the-agency-digital/
+velox-app/
