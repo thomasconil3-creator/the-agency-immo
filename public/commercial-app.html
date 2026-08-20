@@ -947,10 +947,11 @@
 
     <!-- PAGE: VISITES / AGENDA SEMAINE -->
     <div id="page-visites" class="page">
-      <div class="section-title">
+      <h2 class="section-title" style="margin-bottom: 12px;">
         <i class="fas fa-calendar"></i>
-        Agenda Semaine
-      </div>
+        Agenda & Visites
+      </h2>
+      <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 20px;">Semaine du 18 au 24 août</p>
 
       <div class="agenda-week">
         <div class="week-header">
@@ -1025,69 +1026,110 @@
 
     <!-- PAGE: SIMULATEUR -->
     <div id="page-simulateur" class="page">
-      <div class="section-title">
+      <h2 class="section-title" style="margin-bottom: 12px;">
         <i class="fas fa-calculator"></i>
-        Simulateur Négociation
+        Finance & Simulations
+      </h2>
+      <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 24px;">Simulez rapidement les financements pour vos clients</p>
+
+      <div class="card" style="border: 2px solid rgba(201, 169, 110, 0.15);">
+        <div style="font-size: 16px; font-weight: 700; color: var(--white); margin-bottom: 16px;">Calculatrice Mensualité</div>
+
+        <div style="display: grid; gap: 12px;">
+          <div>
+            <label style="font-size: 11px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; display: block; margin-bottom: 6px;">Prix Demandé</label>
+            <input type="number" id="asking-price" placeholder="ex: 500 000" value="500000" style="font-size: 14px;">
+          </div>
+
+          <div>
+            <label style="font-size: 11px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; display: block; margin-bottom: 6px;">Offre Client</label>
+            <input type="number" id="offer-price" placeholder="ex: 480 000" value="480000" style="font-size: 14px;">
+          </div>
+
+          <div>
+            <label style="font-size: 11px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; display: block; margin-bottom: 6px;">Apport (%)</label>
+            <input type="number" id="down-payment" placeholder="ex: 20" value="20" style="font-size: 14px;">
+          </div>
+
+          <button class="btn btn-primary btn-large" id="btn-calc" style="margin-top: 8px;">
+            <i class="fas fa-calculator"></i>
+            Calculer Mensualité
+          </button>
+        </div>
       </div>
 
-      <div class="card">
-        <div class="card-title">Calculer mensualité acheteur</div>
-        <input type="number" id="asking-price" placeholder="Prix demandé" value="500000">
-        <input type="number" id="offer-price" placeholder="Offre client" value="480000">
-        <input type="number" id="down-payment" placeholder="Apport %" value="20">
-        <button class="btn btn-primary btn-large" id="btn-calc">
-          <i class="fas fa-calculator"></i>
-          Calculer
-        </button>
-      </div>
+      <div id="result-calc" style="margin-top: 16px;"></div>
 
-      <div id="result-calc"></div>
+      <div style="margin-top: 28px;">
+        <div style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--text-secondary); margin-bottom: 12px;">Calculs Rapides</div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+          <div class="card" style="margin-bottom: 0; text-align: center;">
+            <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 6px;">Notaire + Agence</div>
+            <div style="font-size: 18px; font-weight: 800; color: var(--gold);">~8%</div>
+            <div style="font-size: 10px; color: var(--text-secondary); margin-top: 4px;">du prix</div>
+          </div>
+          <div class="card" style="margin-bottom: 0; text-align: center;">
+            <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 6px;">Notre Marge</div>
+            <div style="font-size: 18px; font-weight: 800; color: var(--gold);">3-4%</div>
+            <div style="font-size: 10px; color: var(--text-secondary); margin-top: 4px;">commission</div>
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- PAGE: KPI DASHBOARD -->
     <div id="page-kpi" class="page">
-      <div class="section-title">
+      <h2 class="section-title" style="margin-bottom: 12px;">
         <i class="fas fa-chart-line"></i>
-        KPI Dashboard
-      </div>
+        Analyse & Performances
+      </h2>
+      <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 20px;">Vue d'ensemble de votre activité</p>
 
       <div class="stats-grid">
         <div class="stat-card">
+          <div class="stat-label">💰 Chiffre Affaires</div>
           <div class="stat-value">€2.3M</div>
-          <div class="stat-label">Chiffre Affaires</div>
         </div>
         <div class="stat-card">
+          <div class="stat-label">✅ Transactions</div>
           <div class="stat-value">45</div>
-          <div class="stat-label">Transactions</div>
         </div>
         <div class="stat-card">
+          <div class="stat-label">🎯 Taux Closing</div>
           <div class="stat-value">38%</div>
-          <div class="stat-label">Taux Closing</div>
         </div>
         <div class="stat-card">
+          <div class="stat-label">⭐ Satisfaction</div>
           <div class="stat-value">4.8/5</div>
-          <div class="stat-label">Satisfaction</div>
         </div>
       </div>
 
-      <div class="section-subtitle">Dernière Semaine</div>
-      <div class="card">
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 12px;">
-          <div>
-            <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 8px;">Visites</div>
-            <div style="font-size: 24px; font-weight: 800; color: var(--gold);">24</div>
-          </div>
-          <div>
-            <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 8px;">Offres</div>
-            <div style="font-size: 24px; font-weight: 800; color: var(--gold);">12</div>
-          </div>
-          <div>
-            <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 8px;">Signatures</div>
-            <div style="font-size: 24px; font-weight: 800; color: var(--green);">6</div>
-          </div>
-          <div>
-            <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 8px;">Contacts Chauds</div>
-            <div style="font-size: 24px; font-weight: 800; color: var(--pink);">8</div>
+      <div style="margin-top: 28px;">
+        <div style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--text-secondary); margin-bottom: 12px;">Dernière Semaine</div>
+
+        <div class="card">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+            <div>
+              <div style="font-size: 11px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 6px;">Visites</div>
+              <div style="font-size: 24px; font-weight: 800; color: var(--gold);">24</div>
+              <div style="font-size: 10px; color: var(--text-secondary); margin-top: 4px;">+8% vs semaine</div>
+            </div>
+            <div>
+              <div style="font-size: 11px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 6px;">Offres</div>
+              <div style="font-size: 24px; font-weight: 800; color: var(--gold);">12</div>
+              <div style="font-size: 10px; color: var(--text-secondary); margin-top: 4px;">+3% vs semaine</div>
+            </div>
+            <div>
+              <div style="font-size: 11px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 6px;">Signatures</div>
+              <div style="font-size: 24px; font-weight: 800; color: var(--green);">6</div>
+              <div style="font-size: 10px; color: var(--text-secondary); margin-top: 4px;">+12% vs semaine</div>
+            </div>
+            <div>
+              <div style="font-size: 11px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 6px;">Leads Chauds</div>
+              <div style="font-size: 24px; font-weight: 800; color: var(--pink);">8</div>
+              <div style="font-size: 10px; color: var(--text-secondary); margin-top: 4px;">À relancer</div>
+            </div>
           </div>
         </div>
       </div>
