@@ -1,0 +1,37 @@
+{
+  "name": "the-agency-immo",
+  "version": "2.0.0",
+  "description": "Premium Commercial Real Estate CRM - Full Stack with Vercel Serverless API",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "start": "node api/index.js",
+    "dev": "node api/index.js",
+    "build": "echo 'Static PWA with Serverless API'",
+    "test": "echo 'Tests coming soon'"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "pg": "^8.10.0",
+    "jsonwebtoken": "^9.0.2",
+    "bcrypt": "^5.1.1",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2"
+  },
+  "keywords": [
+    "real-estate",
+    "crm",
+    "commercial",
+    "pwa",
+    "vercel",
+    "serverless"
+  ],
+  "author": "Thomas Conil",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
