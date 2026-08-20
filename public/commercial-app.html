@@ -550,7 +550,128 @@
     }
 
     /* RESPONSIVE */
-    @media (max-width: 640px) {
+    @media (max-width: 480px) {
+      .app-header {
+        padding: 0 12px;
+        height: 56px;
+      }
+
+      .header-logo {
+        font-size: 18px;
+      }
+
+      .header-name {
+        font-size: 11px;
+      }
+
+      .header-avatar {
+        width: 36px;
+        height: 36px;
+        font-size: 14px;
+      }
+
+      .page {
+        padding: 12px;
+        min-height: calc(100vh - 130px);
+      }
+
+      h1 {
+        font-size: 24px !important;
+      }
+
+      h2.section-title {
+        font-size: 16px;
+      }
+
+      .stats-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      .stat-card {
+        padding: 12px;
+      }
+
+      .stat-value {
+        font-size: 20px;
+      }
+
+      .stat-label {
+        font-size: 10px;
+      }
+
+      .card {
+        padding: 12px;
+        margin-bottom: 12px;
+      }
+
+      .card-title {
+        font-size: 14px;
+      }
+
+      .card-description {
+        font-size: 12px;
+      }
+
+      .btn {
+        padding: 10px 16px;
+        font-size: 12px;
+      }
+
+      .btn-large {
+        padding: 12px 16px;
+      }
+
+      .bottom-nav {
+        height: 70px;
+      }
+
+      .nav-item {
+        gap: 2px;
+      }
+
+      .nav-icon {
+        font-size: 20px;
+      }
+
+      .nav-label {
+        font-size: 9px;
+      }
+
+      .bien-card {
+        gap: 12px;
+      }
+
+      .bien-img {
+        width: 60px;
+        height: 60px;
+        font-size: 24px;
+      }
+
+      .bien-title {
+        font-size: 13px;
+      }
+
+      .bien-meta {
+        font-size: 11px;
+      }
+
+      .bien-price {
+        font-size: 13px;
+      }
+
+      .section-subtitle {
+        font-size: 11px;
+      }
+
+      input, textarea, select {
+        padding: 10px 12px;
+        font-size: 13px;
+        margin-bottom: 10px;
+      }
+    }
+
+    @media (max-width: 768px) {
       .app-header {
         padding: 0 16px;
         height: 60px;
@@ -558,14 +679,43 @@
 
       .page {
         padding: 16px;
+        padding-bottom: 90px;
       }
 
       .stats-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(2, 1fr);
       }
 
       .section-title {
         font-size: 18px;
+      }
+
+      .profile-avatar-large {
+        width: 80px;
+        height: 80px;
+        font-size: 36px;
+      }
+
+      .profile-name {
+        font-size: 24px;
+      }
+
+      .profile-role {
+        font-size: 12px;
+      }
+
+      .bottom-nav {
+        height: 70px;
+      }
+
+      .nav-item {
+        flex-direction: column;
+      }
+    }
+
+    @media (max-width: 1024px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
       }
     }
   </style>
@@ -735,27 +885,62 @@
 
     <!-- PAGE: VELOX RECORD (VOICE) -->
     <div id="page-voice" class="page">
-      <div class="section-title">
-        <i class="fas fa-microphone"></i>
-        Velox Record
-      </div>
+      <h2 class="section-title" style="margin-bottom: 12px;">
+        <i class="fas fa-microphone" style="color: var(--gold); font-size: 24px;"></i>
+        Velox Record - Voice CRM
+      </h2>
+      <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 24px;">Dictez. L'IA structure vos notes. Profit.</p>
 
-      <div class="card">
-        <div class="card-title">Démarrer un débrief vocal</div>
-        <div class="card-description">
-          Dictez vos notes de visite, contacts, négociations — Velox Record génère automatiquement notes CRM, SMS client, tâches
+      <div class="card" style="border: 2px solid rgba(201, 169, 110, 0.2); background: linear-gradient(135deg, rgba(201, 169, 110, 0.08) 0%, rgba(201, 169, 110, 0.02) 100%);">
+        <div style="text-align: center;">
+          <div style="width: 80px; height: 80px; margin: 0 auto 16px; border-radius: 16px; background: linear-gradient(135deg, rgba(201, 169, 110, 0.2), rgba(201, 169, 110, 0.1)); display: flex; align-items: center; justify-content: center; font-size: 36px;">
+            🎙️
+          </div>
+          <div style="font-size: 18px; font-weight: 700; color: var(--white); margin-bottom: 8px;">Démarrer un Débrief</div>
+          <div class="card-description" style="margin-bottom: 16px; max-width: 300px; margin-left: auto; margin-right: auto;">
+            Dictez vos observations de visite, notes de contact, éléments de négociation. L'IA génère automatiquement notes CRM, SMS, tâches.
+          </div>
+          <button class="btn btn-primary btn-large" style="margin-top: 16px; width: 100%;" id="btn-voice">
+            <i class="fas fa-microphone"></i>
+            Commencer l'Enregistrement
+          </button>
+          <div style="font-size: 11px; color: var(--text-secondary); margin-top: 12px;">⏱️ Durée recommandée: 2-5 minutes</div>
         </div>
-        <button class="btn btn-primary btn-large" style="margin-top: 16px;" id="btn-voice">
-          <i class="fas fa-microphone"></i>
-          Commencer l'enregistrement
-        </button>
       </div>
 
-      <div class="section-subtitle">Derniers débriefs</div>
-      <div class="card">
-        <div class="card-title">18/08 - 14h00 - Visite Prestige</div>
-        <div class="card-description">
-          Client très intéressé, budget confirmé 450K, visite bien conforme. SMS de remerciement envoyé automatiquement.
+      <div style="margin-top: 28px;">
+        <div style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--text-secondary); margin-bottom: 12px;">Débriefs Récents</div>
+
+        <div class="card" style="margin-bottom: 12px;">
+          <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px;">
+            <div>
+              <div class="card-title" style="margin-bottom: 4px; font-size: 14px;">📅 18 Août - 14h00</div>
+              <div style="font-size: 12px; color: var(--text-secondary);">Visite Prestige - Karim Belhadj</div>
+            </div>
+            <span style="display: inline-block; padding: 4px 12px; background: rgba(15, 169, 104, 0.1); border: 1px solid rgba(15, 169, 104, 0.3); border-radius: 6px; font-size: 11px; font-weight: 600; color: var(--green);">✓ Traité</span>
+          </div>
+          <div class="card-description">
+            Client très intéressé par Prestige 7ème, budget confirmé 450K, bien conforme à ses attentes. Débrief analysé : 3 points action identifiés.
+          </div>
+          <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(201, 169, 110, 0.1); font-size: 11px; color: var(--text-secondary);">
+            <i class="fas fa-check"></i> SMS envoyé • Notes CRM • 3 tâches créées
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom: 0;">
+          <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px;">
+            <div>
+              <div class="card-title" style="margin-bottom: 4px; font-size: 14px;">📅 17 Août - 11h30</div>
+              <div style="font-size: 12px; color: var(--text-secondary);">Visite Studio Marais - Sophie Martin</div>
+            </div>
+            <span style="display: inline-block; padding: 4px 12px; background: rgba(15, 169, 104, 0.1); border: 1px solid rgba(15, 169, 104, 0.3); border-radius: 6px; font-size: 11px; font-weight: 600; color: var(--green);">✓ Traité</span>
+          </div>
+          <div class="card-description">
+            Studio moderne apprécié, client intéressé par financement. Prochaines étapes : demande de visite second œuvre. Négociation en cours.
+          </div>
+          <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(201, 169, 110, 0.1); font-size: 11px; color: var(--text-secondary);">
+            <i class="fas fa-check"></i> SMS envoyé • Notes CRM • 2 tâches créées
+          </div>
         </div>
       </div>
     </div>
