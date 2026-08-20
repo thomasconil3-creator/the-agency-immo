@@ -187,6 +187,14 @@ app.post('/api/contacts', authenticateToken, async (req, res) => {
       'INSERT INTO contacts (user_id, name, email, phone) VALUES ($1, $2, $3, $4) RETURNING *',
       [req.user.id, name, email, phone]
     );
+
+    // Send admin notification for new contact
+    await sendAdminNotification('Nouveau contact', `
+      <p><strong>${name}</strong> a été ajouté aux contacts!</p>
+      <p><strong>Email:</strong> ${email}</p>
+      <p><strong>Téléphone:</strong> ${phone}</p>
+    `);
+
     res.status(201).json(result.rows[0]);
   } catch (err) {
     res.status(400).json({ error: err.message });
@@ -210,7 +218,135 @@ app.post('/api/tasks', authenticateToken, async (req, res) => {
       'INSERT INTO tasks (user_id, title, priority) VALUES ($1, $2, $3) RETURNING *',
       [req.user.id, title, priority || 'Normal']
     );
+
+    // Send admin notification for urgent tasks
+    if (priority === 'Urgent') {
+      await sendAdminNotification('⚠️ TÂCHE URGENTE', `
+        <p><strong>${title}</strong></p>
+        <p><strong>Priorité:</strong> <span style="color: red; font-weight: bold;">URGENT</span></p>
+        <p><strong>Date:</strong> ${new Date().toLocaleString('fr-FR')}</p>
+      `);
+    }
+
     res.status(201).json(result.rows[0]);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+// Messages
+app.get('/api/messages', authenticateToken, async (req, res) => {
+  try {
+    const result = await pool.query('SELECT * FROM messages WHERE user_id = $1 ORDER BY created_at DESC', [req.user.id]);
+    res.json(result.rows);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/messages', authenticateToken, async (req, res) => {
+  try {
+    const { recipient, content } = req.body;
+    const result = await pool.query(
+      'INSERT INTO messages (user_id, recipient, content) VALUES ($1, $2, $3) RETURNING *',
+      [req.user.id, recipient, content]
+    );
+
+    // Send admin notification for new message
+    await sendAdminNotification('📨 Nouveau message', `
+      <p><strong>À:</strong> ${recipient}</p>
+      <p><strong>Message:</strong> ${content.substring(0, 100)}${content.length > 100 ? '...' : ''}</p>
+      <p><strong>Date:</strong> ${new Date().toLocaleString('fr-FR')}</p>
+    `);
+
+    res.status(201).json(result.rows[0]);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.delete('/api/messages/:id', authenticateToken, async (req, res) => {
+  try {
+    await pool.query('DELETE FROM messages WHERE id=$1 AND user_id=$2', [req.params.id, req.user.id]);
+    res.json({ success: true });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+// Events & Anniversaires
+app.get('/api/events', authenticateToken, async (req, res) => {
+  try {
+    const result = await pool.query('SELECT * FROM events WHERE user_id = $1 ORDER BY event_date DESC', [req.user.id]);
+    res.json(result.rows);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/events', authenticateToken, async (req, res) => {
+  try {
+    const { title, event_date, event_time, description } = req.body;
+    const result = await pool.query(
+      'INSERT INTO events (user_id, title, event_date, event_time, description) VALUES ($1, $2, $3, $4, $5) RETURNING *',
+      [req.user.id, title, event_date, event_time, description]
+    );
+
+    await sendAdminNotification('📅 Nouvel événement', `
+      <p><strong>${title}</strong></p>
+      <p><strong>Date:</strong> ${event_date} à ${event_time}</p>
+      <p><strong>Description:</strong> ${description}</p>
+    `);
+
+    res.status(201).json(result.rows[0]);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.delete('/api/events/:id', authenticateToken, async (req, res) => {
+  try {
+    await pool.query('DELETE FROM events WHERE id=$1 AND user_id=$2', [req.params.id, req.user.id]);
+    res.json({ success: true });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+// Anniversaires - Endpoint pour envoyer les souhaits
+app.post('/api/birthdays/check', async (req, res) => {
+  try {
+    const today = new Date();
+    const month = String(today.getMonth() + 1).padStart(2, '0');
+    const day = String(today.getDate()).padStart(2, '0');
+    const todayDate = `${month}-${day}`;
+
+    const result = await pool.query(
+      "SELECT id, email, name FROM users WHERE TO_CHAR(birthdate, 'MM-DD') = $1",
+      [todayDate]
+    );
+
+    for (const user of result.rows) {
+      await sgMail.send({
+        to: user.email,
+        from: 't.conil@the-agency-immo.fr',
+        subject: '🎂 Bon anniversaire!',
+        html: `
+          <h2>Joyeux Anniversaire ${user.name}! 🎉</h2>
+          <p>Toute l'équipe de The Agency Immo te souhaite une excellente journée!</p>
+          <p>Merci de faire partie de notre belle communauté immobilière.</p>
+          <p>Cordialement,<br>The Agency Immo Team</p>
+        `
+      });
+
+      // Notify admin
+      await sendAdminNotification('🎂 Anniversaire', `
+        <p><strong>${user.name}</strong> fête son anniversaire aujourd'hui!</p>
+        <p><strong>Email:</strong> ${user.email}</p>
+      `);
+    }
+
+    res.json({ birthdays_found: result.rows.length });
   } catch (err) {
     res.status(400).json({ error: err.message });
   }
