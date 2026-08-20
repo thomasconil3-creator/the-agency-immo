@@ -8,9 +8,25 @@ const sgMail = require('@sendgrid/mail');
 const app = express();
 const JWT_SECRET = process.env.JWT_SECRET || 'dev-secret-key-change-in-production';
 const SENDGRID_API_KEY = process.env.SENDGRID_API_KEY;
+const ADMIN_EMAIL = 't.conil@the-agency-immo.fr';
 
 if (SENDGRID_API_KEY) {
   sgMail.setApiKey(SENDGRID_API_KEY);
+}
+
+// Helper function to send admin notifications
+async function sendAdminNotification(subject, html) {
+  if (!SENDGRID_API_KEY) return;
+  try {
+    await sgMail.send({
+      to: ADMIN_EMAIL,
+      from: 't.conil@the-agency-immo.fr',
+      subject: `🔔 ${subject}`,
+      html
+    });
+  } catch (err) {
+    console.error('Error sending admin notification:', err.message);
+  }
 }
 
 const pool = new Pool({
@@ -44,7 +60,7 @@ app.post('/api/auth/register', async (req, res) => {
     const user = result.rows[0];
     const token = jwt.sign({ id: user.id, email }, JWT_SECRET, { expiresIn: '7d' });
 
-    // Send welcome email
+    // Send welcome email to user
     if (SENDGRID_API_KEY) {
       await sgMail.send({
         to: email,
@@ -59,6 +75,14 @@ app.post('/api/auth/register', async (req, res) => {
           <p>Cordialement,<br>The Agency Immo Team</p>
         `
       });
+
+      // Send admin notification
+      await sendAdminNotification('Nouvelle inscription', `
+        <p><strong>${name}</strong> s'est inscrit!</p>
+        <p><strong>Email:</strong> ${email}</p>
+        <p><strong>Rôle:</strong> ${role}</p>
+        <p><strong>Date:</strong> ${new Date().toLocaleString('fr-FR')}</p>
+      `);
     }
 
     res.json({ user, token });
@@ -99,6 +123,15 @@ app.post('/api/prospects', authenticateToken, async (req, res) => {
       'INSERT INTO prospects (user_id, name, email, phone, status) VALUES ($1, $2, $3, $4, $5) RETURNING *',
       [req.user.id, name, email, phone, status || 'new']
     );
+
+    // Send admin notification for new prospect
+    await sendAdminNotification('Nouveau prospect', `
+      <p><strong>${name}</strong> a été ajouté aux prospects!</p>
+      <p><strong>Email:</strong> ${email}</p>
+      <p><strong>Téléphone:</strong> ${phone}</p>
+      <p><strong>Statut:</strong> ${status || 'new'}</p>
+    `);
+
     res.status(201).json(result.rows[0]);
   } catch (err) {
     res.status(400).json({ error: err.message });
@@ -122,6 +155,15 @@ app.post('/api/biens', authenticateToken, async (req, res) => {
       'INSERT INTO biens (user_id, title, address, price, surface, rooms, image_url) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *',
       [req.user.id, title, address, price, surface, rooms, image_url]
     );
+
+    // Send admin notification for new property
+    await sendAdminNotification('Nouvelle propriété', `
+      <p><strong>${title}</strong> a été ajoutée!</p>
+      <p><strong>Adresse:</strong> ${address}</p>
+      <p><strong>Prix:</strong> €${price?.toLocaleString('fr-FR') || 'N/A'}</p>
+      <p><strong>Surface:</strong> ${surface}m² | <strong>Pièces:</strong> ${rooms}</p>
+    `);
+
     res.status(201).json(result.rows[0]);
   } catch (err) {
     res.status(400).json({ error: err.message });
