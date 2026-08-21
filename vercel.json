@@ -2,12 +2,6 @@
   "version": 2,
   "buildCommand": "echo 'Building static PWA'",
   "outputDirectory": "public",
-  "env": {
-    "DATABASE_URL": "@database_url",
-    "JWT_SECRET": "@jwt_secret",
-    "SENDGRID_API_KEY": "@sendgrid_api_key",
-    "NODE_ENV": "production"
-  },
   "rewrites": [
     {
       "source": "/api/:path*",
