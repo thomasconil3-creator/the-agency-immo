@@ -14,6 +14,26 @@ if (SENDGRID_API_KEY) {
   sgMail.setApiKey(SENDGRID_API_KEY);
 }
 
+// HTML escape function
+function escapeHtml(text) {
+  if (!text) return '';
+  return String(text)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
+// Validation functions
+function isValidEmail(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+function isValidPassword(password) {
+  return password && password.length >= 8;
+}
+
 // Helper function to send admin notifications
 async function sendAdminNotification(subject, html) {
   if (!SENDGRID_API_KEY) return;
@@ -34,8 +54,19 @@ const pool = new Pool({
   ssl: { rejectUnauthorized: false }
 });
 
-app.use(cors());
-app.use(express.json());
+// CORS - restrict to allowed origins
+app.use(cors({
+  origin: process.env.ALLOWED_ORIGINS?.split(',') || ['https://ambassadeur-the-agency.vercel.app'],
+  credentials: true
+}));
+
+app.use(express.json({ limit: '10kb' })); // Limit payload size
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('X-XSS-Protection', '1; mode=block');
+  next();
+});
 
 const authenticateToken = (req, res, next) => {
   const authHeader = req.headers['authorization'];
@@ -52,10 +83,27 @@ const authenticateToken = (req, res, next) => {
 app.post('/api/auth/register', async (req, res) => {
   try {
     const { email, password, name, role } = req.body;
+
+    // Validate inputs
+    if (!email || !isValidEmail(email)) {
+      return res.status(400).json({ error: 'Invalid email format' });
+    }
+    if (!password || !isValidPassword(password)) {
+      return res.status(400).json({ error: 'Password must be at least 8 characters' });
+    }
+    if (!name || name.length < 2) {
+      return res.status(400).json({ error: 'Invalid name' });
+    }
+
+    // Only allow 'ambassadeur' role
+    if (role !== 'ambassadeur') {
+      return res.status(400).json({ error: 'Invalid role' });
+    }
+
     const hashedPassword = await bcrypt.hash(password, 10);
     const result = await pool.query(
       'INSERT INTO users (email, password_hash, name, role) VALUES ($1, $2, $3, $4) RETURNING id, email, name, role',
-      [email, hashedPassword, name, role || 'commercial']
+      [email, hashedPassword, name, role]
     );
     const user = result.rows[0];
     const token = jwt.sign({ id: user.id, email }, JWT_SECRET, { expiresIn: '7d' });
@@ -67,10 +115,9 @@ app.post('/api/auth/register', async (req, res) => {
         from: 't.conil@the-agency-immo.fr',
         subject: 'Bienvenue sur The Agency Immo! 🏢',
         html: `
-          <h2>Bienvenue ${name}!</h2>
-          <p>Votre compte ${role} a été créé avec succès.</p>
-          <p><strong>Email:</strong> ${email}</p>
-          <p><strong>Rôle:</strong> ${role}</p>
+          <h2>Bienvenue ${escapeHtml(name)}!</h2>
+          <p>Votre compte ambassadeur a été créé avec succès.</p>
+          <p><strong>Email:</strong> ${escapeHtml(email)}</p>
           <p>Vous pouvez maintenant vous connecter à l'application.</p>
           <p>Cordialement,<br>The Agency Immo Team</p>
         `
@@ -78,22 +125,25 @@ app.post('/api/auth/register', async (req, res) => {
 
       // Send admin notification
       await sendAdminNotification('Nouvelle inscription', `
-        <p><strong>${name}</strong> s'est inscrit!</p>
-        <p><strong>Email:</strong> ${email}</p>
-        <p><strong>Rôle:</strong> ${role}</p>
+        <p><strong>${escapeHtml(name)}</strong> s'est inscrit!</p>
+        <p><strong>Email:</strong> ${escapeHtml(email)}</p>
+        <p><strong>Rôle:</strong> ambassadeur</p>
         <p><strong>Date:</strong> ${new Date().toLocaleString('fr-FR')}</p>
       `);
     }
 
     res.json({ user, token });
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    res.status(400).json({ error: 'Registration failed' });
   }
 });
 
 app.post('/api/auth/login', async (req, res) => {
   try {
     const { email, password } = req.body;
+    if (!email || !password) {
+      return res.status(400).json({ error: 'Email and password required' });
+    }
     const result = await pool.query('SELECT * FROM users WHERE email = $1', [email]);
     if (result.rows.length === 0) return res.status(401).json({ error: 'Invalid credentials' });
     const user = result.rows[0];
@@ -102,7 +152,7 @@ app.post('/api/auth/login', async (req, res) => {
     const token = jwt.sign({ id: user.id, email: user.email }, JWT_SECRET, { expiresIn: '7d' });
     res.json({ user: { id: user.id, email: user.email, name: user.name, role: user.role }, token });
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    res.status(400).json({ error: 'Login failed' });
   }
 });
 
@@ -126,15 +176,15 @@ app.post('/api/prospects', authenticateToken, async (req, res) => {
 
     // Send admin notification for new prospect
     await sendAdminNotification('Nouveau prospect', `
-      <p><strong>${name}</strong> a été ajouté aux prospects!</p>
-      <p><strong>Email:</strong> ${email}</p>
-      <p><strong>Téléphone:</strong> ${phone}</p>
-      <p><strong>Statut:</strong> ${status || 'new'}</p>
+      <p><strong>${escapeHtml(name)}</strong> a été ajouté aux prospects!</p>
+      <p><strong>Email:</strong> ${escapeHtml(email)}</p>
+      <p><strong>Téléphone:</strong> ${escapeHtml(phone)}</p>
+      <p><strong>Statut:</strong> ${escapeHtml(status || 'new')}</p>
     `);
 
     res.status(201).json(result.rows[0]);
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    res.status(400).json({ error: 'Failed to create prospect' });
   }
 });
 
@@ -158,10 +208,10 @@ app.post('/api/biens', authenticateToken, async (req, res) => {
 
     // Send admin notification for new property
     await sendAdminNotification('Nouvelle propriété', `
-      <p><strong>${title}</strong> a été ajoutée!</p>
-      <p><strong>Adresse:</strong> ${address}</p>
+      <p><strong>${escapeHtml(title)}</strong> a été ajoutée!</p>
+      <p><strong>Adresse:</strong> ${escapeHtml(address)}</p>
       <p><strong>Prix:</strong> €${price?.toLocaleString('fr-FR') || 'N/A'}</p>
-      <p><strong>Surface:</strong> ${surface}m² | <strong>Pièces:</strong> ${rooms}</p>
+      <p><strong>Surface:</strong> ${escapeHtml(String(surface))}m² | <strong>Pièces:</strong> ${escapeHtml(String(rooms))}</p>
     `);
 
     res.status(201).json(result.rows[0]);
@@ -190,9 +240,9 @@ app.post('/api/contacts', authenticateToken, async (req, res) => {
 
     // Send admin notification for new contact
     await sendAdminNotification('Nouveau contact', `
-      <p><strong>${name}</strong> a été ajouté aux contacts!</p>
-      <p><strong>Email:</strong> ${email}</p>
-      <p><strong>Téléphone:</strong> ${phone}</p>
+      <p><strong>${escapeHtml(name)}</strong> a été ajouté aux contacts!</p>
+      <p><strong>Email:</strong> ${escapeHtml(email)}</p>
+      <p><strong>Téléphone:</strong> ${escapeHtml(phone)}</p>
     `);
 
     res.status(201).json(result.rows[0]);
@@ -222,7 +272,7 @@ app.post('/api/tasks', authenticateToken, async (req, res) => {
     // Send admin notification for urgent tasks
     if (priority === 'Urgent') {
       await sendAdminNotification('⚠️ TÂCHE URGENTE', `
-        <p><strong>${title}</strong></p>
+        <p><strong>${escapeHtml(title)}</strong></p>
         <p><strong>Priorité:</strong> <span style="color: red; font-weight: bold;">URGENT</span></p>
         <p><strong>Date:</strong> ${new Date().toLocaleString('fr-FR')}</p>
       `);
@@ -254,8 +304,8 @@ app.post('/api/messages', authenticateToken, async (req, res) => {
 
     // Send admin notification for new message
     await sendAdminNotification('📨 Nouveau message', `
-      <p><strong>À:</strong> ${recipient}</p>
-      <p><strong>Message:</strong> ${content.substring(0, 100)}${content.length > 100 ? '...' : ''}</p>
+      <p><strong>À:</strong> ${escapeHtml(recipient)}</p>
+      <p><strong>Message:</strong> ${escapeHtml(content.substring(0, 100))}${content.length > 100 ? '...' : ''}</p>
       <p><strong>Date:</strong> ${new Date().toLocaleString('fr-FR')}</p>
     `);
 
@@ -293,9 +343,9 @@ app.post('/api/events', authenticateToken, async (req, res) => {
     );
 
     await sendAdminNotification('📅 Nouvel événement', `
-      <p><strong>${title}</strong></p>
-      <p><strong>Date:</strong> ${event_date} à ${event_time}</p>
-      <p><strong>Description:</strong> ${description}</p>
+      <p><strong>${escapeHtml(title)}</strong></p>
+      <p><strong>Date:</strong> ${escapeHtml(event_date)} à ${escapeHtml(event_time)}</p>
+      <p><strong>Description:</strong> ${escapeHtml(description)}</p>
     `);
 
     res.status(201).json(result.rows[0]);
@@ -342,8 +392,8 @@ const checkBirthdays = async (req, res) => {
 
         // Notify admin
         await sendAdminNotification('🎂 Anniversaire', `
-          <p><strong>${user.name}</strong> fête son anniversaire aujourd'hui!</p>
-          <p><strong>Email:</strong> ${user.email}</p>
+          <p><strong>${escapeHtml(user.name)}</strong> fête son anniversaire aujourd'hui!</p>
+          <p><strong>Email:</strong> ${escapeHtml(user.email)}</p>
         `);
       }
     }
